@@ -30,7 +30,7 @@ Lead public copy with that positioning. PostgreSQL is the only engine in v0.1, b
 Differentiators:
 - **Zero always-on infrastructure in v0.1:** No 24/7 consumer daemon, no `wal_level = logical`, no `REPLICA IDENTITY FULL`, and no stalled WAL replication slot risking disk exhaustion.
 - **Pool-safe human and AI-agent attribution:** Unpadded base64url trailing SQL comments carry humans, API keys, services, and AI agents (`onBehalfOf` nested actor, one level deep) without pinning transaction-mode pooler connections (PgBouncer, Supavisor, Neon, RDS Proxy) and without breaking out of SQL comments.
-- **Tamper resistance enforced by PostgreSQL itself:** `auditstream.changes` is owned by a dedicated `NOLOGIN` role (`auditstream_owner`), written exclusively by `SECURITY DEFINER` triggers, and granted `SELECT`-only to application roles so `INSERT`, `UPDATE`, and `DELETE` tamper attempts fail with PostgreSQL `42501`.
+- **Tamper resistance enforced by PostgreSQL itself:** `auditstream.changes` is owned by a dedicated `NOLOGIN` role (`auditstream_owner`), written exclusively by `SECURITY DEFINER` triggers, and granted `SELECT`-only to least-privilege application roles so `INSERT`, `UPDATE`, and `DELETE` tamper attempts fail with PostgreSQL `42501`.
 - **Lossless pull-based export without a daemon:** `auditstream export` reads committed windows bounded by `xact_id >= cursor AND xact_id < pg_snapshot_xmin(pg_current_snapshot())`, flushing to JSON Lines or CSV before acknowledging the cursor — eliminating the missed-row bug inherent in naive `id > last_id` polling.
 - **Direct SQL and migration coverage:** Because capture lives in PostgreSQL triggers, out-of-band SQL edits and migrations are captured automatically with `session_user`.
 

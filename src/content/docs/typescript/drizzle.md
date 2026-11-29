@@ -118,7 +118,7 @@ await audit.as({ type: "user", id: "usr_42" }, async () => {
 });
 ```
 
-> **Raw SQL & transactions on Drizzle 1.x:** `db.execute(sql)` and transaction control statements do not expose `.comment()`. Pair `auditComment()` with a driver wrapper (`wrapPgPool`, `wrapPostgresJs`, or `wrapNeonHttp`) when you also execute raw SQL — wrappers skip statements already tagged by `auditComment()`.
+> **Raw SQL & transactions on Drizzle 1.x:** `db.execute(sql)` and transaction control statements do not expose `.comment()`. Pair `auditComment()` with a driver wrapper (`wrapPgPool`, `wrapPostgresJs`, or `wrapNeonHttp`) when you also execute raw SQL — inside an `audit.as()` scope, wrappers replace a tag written for another actor with the active one and keep a matching tag (since v0.3.0).
 
 ## Concurrency guarantee
 
