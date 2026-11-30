@@ -131,6 +131,16 @@ auditstream init \
 - **Indexes:** A BRIN index on `occurred_at` and a partial HASH index on `record_id` (`IS NOT NULL`).
 - **Hybrid triggers:** Statement-level INSERT/DELETE triggers, row-level UPDATE triggers, and TRUNCATE triggers.
 
+### Keep the monthly partitions ahead
+
+Auditstream runs no daemon, so one scheduled job is required. `init` creates the partitions of the current month and the next three; `auditstream verify --fix` creates the following ones. Run it at least once a month on a direct connection, from cron or [from CI](https://github.com/auditstream/auditstream/blob/main/docs/how-to/verify-in-ci.md#maintain-monthly-partitions-automatically):
+
+```text
+0 6 * * 1 AUDITSTREAM_DATABASE_URL="..." auditstream verify --fix
+```
+
+Without it nothing is lost: later events are stored in the `DEFAULT` partition and `verify` fails until you move them.
+
 ## 2. Wire an adapter
 
 Install `@auditstream/node` v0.5.0 with your ORM and PostgreSQL driver adapter:
