@@ -11,7 +11,7 @@ Auditstream is an open-source database audit trail engine written in Rust. Its C
 
 ## Before you start
 
-> **Requirements:** PostgreSQL 15–19 (the only supported database in v0.1) · ESM-only SDK · Node.js 22.12+, Bun, Deno, or Cloudflare Workers (`nodejs_als` flag or compatibility date `>= 2026-08-04`).
+> **Requirements:** PostgreSQL 15–19 (the only supported database) · ESM-only SDK · Node.js 22.12+, Bun, Deno, or Cloudflare Workers (`nodejs_als` flag or compatibility date `>= 2026-08-04`).
 
 1. **Generate and apply the capture migration.** Install the [`auditstream` CLI](/docs/getting-started/), run `auditstream init` for the tables you want to audit (use `--exclude` for secret columns such as `password_hash`), apply the generated migration in a **single transaction** on a direct (non-pooled) connection (for example Prisma Migrate, Drizzle Kit over `pg` or `postgres.js`, or `psql --single-transaction` — not autocommit HTTP runners such as Drizzle's Neon HTTP migrator), then run `auditstream verify`. `auditstream init` only writes migration files and `auditstream.toml`; nothing is captured until the migration is applied, and `auditstream verify` checks PostgreSQL triggers and schema health (not app-layer attribution).
 2. **Install the SDK and your database adapter.**
@@ -29,10 +29,11 @@ Register `@auditstream/node/hono` **after** your authentication middleware on th
 
 ```ts
 import { Hono } from "hono";
-import { jwt } from "hono/jwt";
+import { jwt, type JwtVariables } from "hono/jwt";
 import { auditstream } from "@auditstream/node/hono";
 
-const app = new Hono();
+type AppEnv = { Variables: JwtVariables<{ sub?: unknown } | undefined> };
+const app = new Hono<AppEnv>();
 
 // 1. Verify authentication first on protected routes
 app.use("/api/*", jwt({ secret: process.env.JWT_SECRET!, alg: "HS256" }));
@@ -40,13 +41,10 @@ app.use("/api/*", jwt({ secret: process.env.JWT_SECRET!, alg: "HS256" }));
 // 2. Bind the verified actor for all downstream database writes
 app.use(
   "/api/*",
-  auditstream({
+  auditstream<AppEnv>({
     actor: (c) => {
-      const payload = c.get("jwtPayload");
-      if (typeof payload !== "object" || payload === null || !("sub" in payload)) {
-        return undefined;
-      }
-      const sub = typeof payload.sub === "string" ? payload.sub.trim() : "";
+      const rawSub = c.get("jwtPayload")?.sub;
+      const sub = typeof rawSub === "string" ? rawSub.trim() : "";
       return sub.length > 0 ? { type: "user", id: sub } : undefined;
     },
     context: (c) => {
@@ -60,6 +58,7 @@ app.use(
 ```
 
 - **Middleware order matters:** Mounting `auditstream()` *before* authentication (or on `"*"` while `jwt()` runs on `"/api/*"`) silently records `actor = NULL` and skips `context`. On strictly authenticated route prefixes, fail closed (for example, throw `new HTTPException(401)`) if an expected identity claim is missing.
+- **Type the resolvers:** Pass your `Env` (`auditstream<AppEnv>`), or wrap with `createFactory<AppEnv>().createMiddleware(...)`. Without it, `c.get("typo")` compiles, returns `undefined`, and records `actor = NULL`.
 - **Opaque IDs only:** Ensure `sub` is an opaque identifier rather than an email address or PII — trailing SQL comments appear in `pg_stat_activity` and PostgreSQL logs.
 - **Other auth providers & `async` resolvers:** Using Better Auth, Clerk, Supabase, or custom session middleware? `actor` may be `async` (for example `async (c) => { ... }`) or read any verified `c.get(...)` variable set by upstream middleware.
 - **Full example:** See the runnable [Hono + Drizzle demo](https://github.com/auditstream/auditstream-js/tree/main/examples/hono-drizzle) in the SDK monorepo for pool wrapping, migrations, and transaction savepoints (it uses a demo-only `x-demo-user` header for local `curl` testing — replace it with verified authentication in production).
@@ -85,9 +84,9 @@ app.use("/api", authMiddleware);
 // 2. Bind the verified actor for all downstream database writes
 app.use(
   "/api",
-  auditstream({
+  auditstream<AuthedRequest>({
     actor: (req) => {
-      const rawId = (req as AuthedRequest).user?.id;
+      const rawId = req.user?.id;
       const id =
         typeof rawId === "number"
           ? String(rawId)
@@ -105,6 +104,11 @@ app.use(
   }),
 );
 ```
+
+- **Identity in `res.locals`:** Resolvers also receive `res`. Pass a second type: `auditstream<Request, AuthLocals>({ actor: (_req, res) => ... })`.
+- **Denying a request:** Auditstream does not replace your auth middleware. To stop a request, throw or reject: the error goes to your Express error handler and the route does not run. A complete response from a resolver, such as `res.status(401).json(...)`, also stops it. A response that finishes later (`res.render()` with an asynchronous engine, `res.sendFile()`, a stream) is not detected, and the route runs.
+- **Error handlers:** An error thrown after a response still reaches them, so check `res.headersSent`.
+- **Timeouts:** The route does not run when the response ended while the resolvers ran.
 
 ## Request context & validation
 
