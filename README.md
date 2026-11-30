@@ -10,7 +10,7 @@ Source for the [Auditstream](https://auditstream.dev) website and documentation 
 | :--- | :--- |
 | [`auditstream/auditstream`](https://github.com/auditstream/auditstream) | Rust CLI & engine (`init`, `status`, `verify`, `history`, `export`), generated PostgreSQL triggers, and normative `spec/` |
 | [`auditstream/auditstream-js`](https://github.com/auditstream/auditstream-js) | ESM-only TypeScript adapters (`@auditstream/node`, `@auditstream/prisma`, `@auditstream/drizzle`) and runnable examples |
-| [`auditstream/.github`](https://github.com/auditstream/.github) | Organization profile, community health files, and shared security & contribution defaults |
+| [`auditstream/.github`](https://github.com/auditstream/.github) | Organization profile and reusable workflows |
 
 ## Development
 
