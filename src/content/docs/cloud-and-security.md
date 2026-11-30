@@ -14,10 +14,10 @@ Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** conne
 
 | Platform | Transport | Operational notes |
 | :--- | :--- | :--- |
-| **PgBouncer 1.26** (transaction) | Trailing SQL comment | Verified across **2,407,659 tx** at 8× oversubscription (**0 failed, 0 leaks**); **1.8×–2.4× faster** than `set_config` ([Benchmarks](/docs/evidence/)). |
-| **Neon** (PostgreSQL&nbsp;18.7) | Trailing SQL comment | Non-superuser `CREATEROLE` migrations create the owner role automatically on PostgreSQL 16+; HTTP and WebSocket drivers verified. |
-| **Supabase** (PostgreSQL&nbsp;17.12) | Comment or JWT fallback | Supavisor verified with Prisma 7 and Drizzle 0.45/1.x. Without comment/`set_config`, falls back to `request.jwt.claims` `sub` (`actor_source = 'jwt'`). |
-| **AWS RDS Proxy** | Trailing SQL comment | Per AWS docs, trailing comments never pin backend sessions; `set_config(..., true)` pins the server session. |
+| **PgBouncer 1.26** (transaction) | Trailing SQL comment | In CI on PostgreSQL 15–19. Stress run with 0.1.0: **2,407,659 tx** at 8× oversubscription (**0 failed, 0 leaks**); **1.8×–2.4× faster** than `set_config` ([Benchmarks](/docs/evidence/)). |
+| **Neon** (PostgreSQL&nbsp;18.7) | Trailing SQL comment | Run on 2026-11-30 with 0.2.3: 1,200 clients over at most 774 server sessions, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Non-superuser `CREATEROLE` migrations create the owner role automatically on PostgreSQL 16+. |
+| **Supabase** (PostgreSQL&nbsp;17.12) | Comment or JWT fallback | Supavisor in transaction mode, run on 2026-11-30 with 0.2.3: 150 clients over at most 16 server sessions, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Named prepared statements fail on Supavisor with and without Auditstream. Run the CLI in session mode (port 5432): through 6543, CLI 0.2.3 and earlier fail. Without comment/`set_config`, falls back to `request.jwt.claims` `sub` (`actor_source = 'jwt'`). |
+| **AWS RDS Proxy** | Trailing SQL comment | **Not tested.** Per AWS docs, trailing comments never pin backend sessions; `set_config(..., true)` pins the server session. |
 | **Prisma Accelerate** | `auditTransaction()` (`set_config`) | SQL comment plugins are bypassed under Accelerate; use `auditTransaction()` from `@auditstream/prisma` ([Prisma](/docs/typescript/prisma/)). |
 
 > **Engines not supported:** **MySQL** is under evaluation (not supported yet); **Aurora DSQL** lacks triggers; **CockroachDB** triggers and `current_query()` behavior remain unverified.

@@ -146,8 +146,8 @@ Node v26.13.1 timings for `@auditstream/node` (`WeakMap` scope caching per immut
 | :--- | :---: | :--- |
 | **PostgreSQL&nbsp;15&#8288;–&#8288;19** | **Pass** | Identical 17/17 audit rows on 15.20, 16.15, 17.12, 18.7, and 19.0; matching tamper denials, `DEFAULT`-partition checks, and `xid8` cursor behavior |
 | **PgBouncer&nbsp;1.26.1** | **Pass** | Transaction mode: **2,407,659** stress tx at 8× oversubscription (**0 failed, 0 actor leaks**); Prisma 7.10 & Drizzle 0.45/1.0 verified |
-| **Neon** (PostgreSQL&nbsp;18.7) | **Pass** | AWS `us-east-1` pooler + direct, HTTP & WebSocket drivers, 24 and 64 `pgbench` clients, 0 actor leaks |
-| **Supabase Supavisor** | **Pass** | PostgreSQL 17.12 SQL suite, Prisma 7.10, Drizzle 0.45 (`pg` & `postgres.js`) and 1.0 `.comment()`, 24 `pgbench` clients on pool of 15, 0 actor leaks |
+| **Neon** (PostgreSQL&nbsp;18.7) | **Pass** | 0.2.3, 2026-11-30: SQL suite, 16 and 160 `pgbench` clients, 1,200 clients over at most 774 server sessions, 0 actor leaks ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). HTTP and WebSocket drivers on 2026-11-24 with the pre-release SQL |
+| **Supabase Supavisor** | **Pass**, except named prepared statements | 0.2.3, 2026-11-30, PostgreSQL 17.12: SQL suite, `simple` and `extended`, 150 clients over at most 16 server sessions, 0 actor leaks ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Prisma 7.10 and Drizzle on 2026-11-24 with the pre-release SQL |
 
 ## Honest limits
 
@@ -156,7 +156,7 @@ Node v26.13.1 timings for `@auditstream/node` (`WeakMap` scope caching per immut
 - **Aurora DSQL:** Unsupported; triggers are not available.
 - **CockroachDB:** Unsupported; triggers are in preview and `current_query()` is unverified.
 - **Prisma Accelerate:** SQL comment plugins are bypassed; use `auditTransaction()` (`set_config`) instead.
-- **AWS RDS Proxy:** AWS docs state `set_config(..., true)` pins sessions while comments do not; live RDS Proxy tests are deferred.
+- **AWS RDS Proxy:** AWS docs state `set_config(..., true)` pins sessions while comments do not; RDS Proxy is not tested.
 
 ## Reproduce
 
