@@ -68,7 +68,7 @@ Stopping at `pg_snapshot_xmin()` avoids missed rows when older transactions comm
 
 ## Tamper resistance
 
-Triggers execute as `SECURITY DEFINER` owned by `NOLOGIN` role `auditstream_owner` (`SET search_path = pg_catalog, pg_temp`), with SELECT-only runtime grants. See [Cloud, Poolers & Security](/docs/cloud-and-security/) for grant SQL and threat boundaries.
+Triggers execute as `SECURITY DEFINER` owned by `NOLOGIN` role `auditstream_owner` (`SET search_path = pg_catalog, pg_temp`), with SELECT-only grants for least-privilege application roles. Superusers, owners of audited tables and roles that can act as `auditstream_owner` can still bypass or rewrite history. See [Cloud, Poolers & Security](/docs/cloud-and-security/) for grant SQL and threat boundaries.
 
 ## Triggers vs. WAL
 

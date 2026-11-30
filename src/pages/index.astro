@@ -178,10 +178,10 @@ const heroInstallCmd = "brew install auditstream/tap/auditstream";
           </div>
 
           <div class="pillar">
-            <h2 class="pillar-title">Tamper-resistant by default</h2>
+            <h2 class="pillar-title">Tamper-resistant history</h2>
             <p class="pillar-body">
-              Application roles receive <strong class="pillar-em">SELECT only</strong> (<code class="ic">ERROR 42501</code> on
-              UPDATE/DELETE), with continuous schema drift checks via
+              Least-privilege application roles get <strong class="pillar-em">SELECT only</strong> (<code class="ic">ERROR 42501</code> on
+              UPDATE/DELETE). Superusers and the migration role can still change history; check for drift with
               <code class="ic">auditstream verify</code>.
             </p>
           </div>

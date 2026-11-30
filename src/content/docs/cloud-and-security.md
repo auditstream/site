@@ -24,7 +24,7 @@ Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** conne
 
 ## Tamper resistance
 
-Separating table ownership from runtime roles prevents compromised application credentials from altering history:
+Separating ownership of the history from runtime roles keeps compromised credentials of a least-privilege application role from altering it. The role must not be a superuser, hold `CREATEROLE`, own audited tables or be a member of `auditstream_owner`:
 
 - **Dedicated `NOLOGIN` owner:** `auditstream_owner` owns the schema, `auditstream.changes`, partitions, and capture functions; nobody logs in as it.
 - **Hardened `SECURITY DEFINER`:** Triggers, `resolve_actor()`, and `log_event()` run as `auditstream_owner` with `SET search_path = pg_catalog, pg_temp`.
@@ -39,7 +39,7 @@ GRANT EXECUTE ON FUNCTION auditstream.log_event(text, jsonb, jsonb)
 
 Capture triggers still fire on audited writes, `history` and `export` work, and direct writes to `auditstream.changes` fail with **`ERROR 42501`** (permission denied).
 
-> **Honest security boundary:** Superusers, roles holding `auditstream_owner`, or privileged sessions running `session_replication_role = replica` or `DISABLE TRIGGER` can bypass capture. Keep migration and superuser credentials out of app runtimes and run [`auditstream verify`](/docs/cli/#verify) in CI/cron to catch drift immediately.
+> **Honest security boundary:** Superusers, owners of audited tables, roles that can act as `auditstream_owner`, and privileged sessions running `session_replication_role = replica` or `DISABLE TRIGGER` can bypass capture. Keep migration and superuser credentials out of app runtimes and run [`auditstream verify`](/docs/cli/#verify) in CI/cron to catch drift immediately.
 
 ### Why external chained manifests instead of in-DB row hashes
 
