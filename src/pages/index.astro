@@ -104,8 +104,8 @@ const installSnippets = [
   {
     key: "docker",
     label: "Docker",
-    display: `IMAGE=ghcr.io/auditstream/auditstream:0.2.3\ndocker run --rm --network host --user "$(id -u):$(id -g)" \\\n  -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE \\\n  init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE \\\n  export --format jsonl`,
-    copy: `IMAGE=ghcr.io/auditstream/auditstream:0.2.3\ndocker run --rm --network host --user "$(id -u):$(id -g)" -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE export --format jsonl`,
+    display: `IMAGE=ghcr.io/auditstream/auditstream:0.2.4\ndocker run --rm --network host --user "$(id -u):$(id -g)" \\\n  -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE \\\n  init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE \\\n  export --format jsonl`,
+    copy: `IMAGE=ghcr.io/auditstream/auditstream:0.2.4\ndocker run --rm --network host --user "$(id -u):$(id -g)" -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE export --format jsonl`,
   },
 ];
 
