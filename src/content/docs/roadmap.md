@@ -16,24 +16,24 @@ Auditstream ships in small, serial milestones — stabilizing PostgreSQL capture
 
 | Milestone | Focus | Key capabilities |
 | :--- | :--- | :--- |
-| **`v0.1.x`** | Hardening &amp; DX | Engine and security hardening, terminal `history --diff`, decoupled JS driver wrappers, reusable CI action |
-| **`v0.2`** | Retention &amp; AI-native | Commit-safe `auditstream prune`, `drain-default`, `pg_cron` guide, and `spec v0.2` agentic attribution (`traceId`/`spanId`, `audit.delegate()`) |
+| **`v0.2`** (released) | Hardening &amp; DX | Engine and security hardening, terminal `history --diff`, decoupled JS driver wrappers, reusable CI action |
+| **`v0.3`** | Retention &amp; AI-native | Commit-safe `auditstream prune`, `drain-default`, `pg_cron` guide, and agentic attribution in the spec (`traceId`/`spanId`, `audit.delegate()`) |
 | **`v0.3`** | Immutable archiving | Extended redaction, `.jsonl.zst` compression, S3 Object Lock (`COMPLIANCE`) &amp; Cloudflare R2 sinks, signed manifests, offline `verify-export` |
 | **`v0.4`** | Python &amp; SIEM | Native Python SDK (`auditstream-python`) with Alembic/Django migrations, OCSF mapping, and hardened HTTP/SIEM export |
 | **`v0.5 → v1.0`** | Production maturity | Zero-downtime schema upgrades, chaos testing, Helm/K8s manifests, OpenSSF Best Practices, and `spec v1.0` freeze |
 
 ## Milestones
 
-### v0.1.x: Hardening and developer experience
+### v0.2 (released): Hardening and developer experience
 
-- **Engine and security hardening:** Stricter `auditstream verify` coverage (including `log_event()`, object ownership/ACLs across child partitions, rules/triggers/RLS, and excluded-column drift), function-hash tracking with smooth `0.1.x` migration refreshes, `lock_timeout` guards, safe trigger handling for non-equality column types (`json`, `xml`, `point`, PostGIS, `citext`), failover/PITR cursor validation with boundary anchors, JSON operational telemetry, and strict actor/context validation with restrictive file and credential handling.
+- **Engine and security hardening:** Stricter `auditstream verify` coverage (including `log_event()`, object ownership/ACLs across child partitions, rules/triggers/RLS, and excluded-column drift), one owner role per database, partition row movement recorded as one event, function-hash tracking with migration refreshes, `lock_timeout` guards, safe trigger handling for non-equality column types (`json`, `xml`, `point`, PostGIS, `citext`), failover/PITR cursor validation with boundary anchors, JSON operational telemetry, and strict actor/context validation with restrictive file and credential handling.
 - **First-10-minute DX:** Field-by-field terminal diffs (`auditstream history --diff`), configured `history` redaction (`--redact`, `--unredacted`, `--omit-payload`), complete terminal control-character sanitization, improved `init` ergonomics, and decoupled PostgreSQL driver wrappers (`wrapPgPool`, `wrapPostgresJs`, `wrapNeonHttp`) free of mandatory ORM peer dependencies.
 - **CI packaging and local onboarding:** Reusable GitHub Action for `auditstream verify` in CI and single-command `docker-compose` examples. **Prisma 8** is tracked upstream and will be supported once its stable release exposes a SQL comments API.
 
-### v0.2: Partition retention and agentic attribution
+### v0.3: Partition retention and agentic attribution
 
 - **Commit-safe partition pruning (`auditstream prune`):** Drops expired monthly partitions without losing concurrent or unexported writes — pre-validating unfiltered export cursors, detaching and verifying the partition's maximum `(xact_id, id)` inside a single short `lock_timeout` transaction (rolling back cleanly if unexported rows remain), and dropping the table outside parent locks. Ships alongside standalone `drain-default` recovery and an in-database `pg_cron` partition-maintenance guide.
-- **Agentic attribution (`spec v0.2`, [`auditstream-js#88`](https://github.com/auditstream/auditstream-js/issues/88)):** Adds first-class `traceId` (supporting both 32-char hex OTel/Langfuse and 36-char UUID LangSmith IDs) and `spanId` within the 512-byte budget, introduces `audit.delegate()` to preserve the root human principal across multi-agent handoffs with cross-tenant guards, adds `traceId` / `actorType` / `xactId` filters to `audit.query()` and `history`, and ships a runnable Vercel AI SDK example.
+- **Agentic attribution ([`auditstream-js#88`](https://github.com/auditstream/auditstream-js/issues/88)):** Adds first-class `traceId` (supporting both 32-char hex OTel/Langfuse and 36-char UUID LangSmith IDs) and `spanId` within the 512-byte budget, introduces `audit.delegate()` to preserve the root human principal across multi-agent handoffs with cross-tenant guards, adds `traceId` / `actorType` / `xactId` filters to `audit.query()` and `history`, and ships a runnable Vercel AI SDK example.
 
 ### v0.3: Immutable archiving and verification
 

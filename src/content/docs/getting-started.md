@@ -7,13 +7,13 @@ eyebrow: GET STARTED · QUICKSTART
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.1.0</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.0</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.3.0</span>
 </div>
 
 ## 1. Install the CLI
 
-Install the prebuilt `auditstream` v0.1.0 binary:
+Install the prebuilt `auditstream` v0.2.0 binary:
 
 ```bash
 # Shell (macOS and Linux)
@@ -126,7 +126,7 @@ auditstream init \
 
 `auditstream init` generates idempotent Prisma, Drizzle, or SQL migrations containing:
 
-- **Schema & role:** `auditstream` schema, `auditstream_owner` (`NOLOGIN`), and SELECT-only app grants ([Cloud & Security](/docs/cloud-and-security/)).
+- **Schema & role:** `auditstream` schema, one `NOLOGIN` owner role per database, and SELECT-only grants for the roles in `capture.app_roles` ([Cloud & Security](/docs/cloud-and-security/)).
 - **Partitioned history:** Monthly `auditstream.changes` partitions three months ahead plus a `DEFAULT` partition.
 - **Indexes:** A BRIN index on `occurred_at` and a partial HASH index on `record_id` (`IS NOT NULL`).
 - **Hybrid triggers:** Statement-level INSERT/DELETE triggers, row-level UPDATE triggers, and TRUNCATE triggers.

@@ -15,20 +15,20 @@ Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** conne
 | Platform | Transport | Operational notes |
 | :--- | :--- | :--- |
 | **PgBouncer 1.26** (transaction) | Trailing SQL comment | Verified across **2,407,659 tx** at 8× oversubscription (**0 failed, 0 leaks**); **1.8×–2.4× faster** than `set_config` ([Benchmarks](/docs/evidence/)). |
-| **Neon** (PostgreSQL&nbsp;18.7) | Trailing SQL comment | Non-superuser `CREATEROLE` migrations handle `auditstream_owner` automatically on PostgreSQL 16+; HTTP and WebSocket drivers verified. |
+| **Neon** (PostgreSQL&nbsp;18.7) | Trailing SQL comment | Non-superuser `CREATEROLE` migrations create the owner role automatically on PostgreSQL 16+; HTTP and WebSocket drivers verified. |
 | **Supabase** (PostgreSQL&nbsp;17.12) | Comment or JWT fallback | Supavisor verified with Prisma 7 and Drizzle 0.45/1.x. Without comment/`set_config`, falls back to `request.jwt.claims` `sub` (`actor_source = 'jwt'`). |
 | **AWS RDS Proxy** | Trailing SQL comment | Per AWS docs, trailing comments never pin backend sessions; `set_config(..., true)` pins the server session. |
 | **Prisma Accelerate** | `auditTransaction()` (`set_config`) | SQL comment plugins are bypassed under Accelerate; use `auditTransaction()` from `@auditstream/prisma` ([Prisma](/docs/typescript/prisma/)). |
 
-> **Engines not supported in v0.1:** **MySQL** is under evaluation (not supported yet); **Aurora DSQL** lacks triggers; **CockroachDB** triggers and `current_query()` behavior remain unverified.
+> **Engines not supported:** **MySQL** is under evaluation (not supported yet); **Aurora DSQL** lacks triggers; **CockroachDB** triggers and `current_query()` behavior remain unverified.
 
 ## Tamper resistance
 
-Separating ownership of the history from runtime roles keeps compromised credentials of a least-privilege application role from altering it. The role must not be a superuser, hold `CREATEROLE`, own audited tables or be a member of `auditstream_owner`:
+Separating ownership of the history from runtime roles keeps compromised credentials of a least-privilege application role from altering it. The role must not be a superuser, hold `CREATEROLE`, own audited tables or be a member of the owner role:
 
-- **Dedicated `NOLOGIN` owner:** `auditstream_owner` owns the schema, `auditstream.changes`, partitions, and capture functions; nobody logs in as it.
-- **Hardened `SECURITY DEFINER`:** Triggers, `resolve_actor()`, and `log_event()` run as `auditstream_owner` with `SET search_path = pg_catalog, pg_temp`.
-- **SELECT-only app role:** Grant history reads and `log_event` execution — never INSERT, UPDATE, DELETE, or TRUNCATE on `auditstream.changes`:
+- **Dedicated `NOLOGIN` owner per database:** a role derived from the database name (or set in `capture.owner_role`) owns the schema, `auditstream.changes`, partitions, and capture functions; nobody logs in as it.
+- **Hardened `SECURITY DEFINER`:** Triggers, `resolve_actor()`, and `log_event()` run as the owner role with `SET search_path = pg_catalog, pg_temp`.
+- **SELECT-only app role:** List it in `capture.app_roles` and `init` grants history reads and `log_event` execution — never INSERT, UPDATE, DELETE, or TRUNCATE on `auditstream.changes`. Every migration revokes the privileges of roles that are not listed. The grants are:
 
 ```sql
 GRANT USAGE ON SCHEMA auditstream TO app_user;
@@ -39,13 +39,13 @@ GRANT EXECUTE ON FUNCTION auditstream.log_event(text, jsonb, jsonb)
 
 Capture triggers still fire on audited writes, `history` and `export` work, and direct writes to `auditstream.changes` fail with **`ERROR 42501`** (permission denied).
 
-> **Honest security boundary:** Superusers, owners of audited tables, roles that can act as `auditstream_owner`, and privileged sessions running `session_replication_role = replica` or `DISABLE TRIGGER` can bypass capture. Keep migration and superuser credentials out of app runtimes and run [`auditstream verify`](/docs/cli/#verify) in CI/cron to catch drift immediately.
+> **Honest security boundary:** Superusers, owners of audited tables, roles that can act as the owner role, and privileged sessions running `session_replication_role = replica` or `DISABLE TRIGGER` can bypass capture. Keep migration and superuser credentials out of app runtimes and run [`auditstream verify`](/docs/cli/#verify) in CI/cron to catch drift immediately.
 
 ### Why external chained manifests instead of in-DB row hashes
 
 Auditstream intentionally does **not** build per-row hot-path hash chains or in-database seals ([ADR-0009](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0009-no-ui-package-or-in-db-partition-sealing.md)):
 
-- **Same trust domain:** Any superuser or `auditstream_owner` administrator who can alter `auditstream.changes` can also recompute every downstream in-DB hash or seal in one transaction, leaving `0` broken links — cryptographic tamper-evidence only starts once a digest crosses an independent trust boundary.
+- **Same trust domain:** Any superuser or owner role administrator who can alter `auditstream.changes` can also recompute every downstream in-DB hash or seal in one transaction, leaving `0` broken links — cryptographic tamper-evidence only starts once a digest crosses an independent trust boundary.
 - **Hot-path contention and deadlocks:** Serializing a single chain head under PostgreSQL MVCC collapsed audited write throughput by **61×–152×** and triggered `40P01` deadlocks on deadlock-free SQL in live PostgreSQL 17.12 and 19.0 benchmarks.
 - **Breaks retention and privacy workflows:** Row hash chains spanning stored partitions break on routine monthly `DROP TABLE changes_YYYY_MM` retention drops and conflict with LGPD/GDPR data minimization.
 

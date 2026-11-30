@@ -30,7 +30,7 @@ Lead public copy with that positioning. PostgreSQL is the only engine in v0.1, b
 Differentiators:
 - **Zero always-on infrastructure in v0.1:** No 24/7 consumer daemon, no `wal_level = logical`, no `REPLICA IDENTITY FULL`, and no stalled WAL replication slot risking disk exhaustion.
 - **Pool-safe human and AI-agent attribution:** Unpadded base64url trailing SQL comments carry humans, API keys, services, and AI agents (`onBehalfOf` nested actor, one level deep) without pinning transaction-mode pooler connections (PgBouncer, Supavisor, Neon, RDS Proxy) and without breaking out of SQL comments.
-- **Tamper resistance enforced by PostgreSQL itself:** `auditstream.changes` is owned by a dedicated `NOLOGIN` role (`auditstream_owner`), written exclusively by `SECURITY DEFINER` triggers, and granted `SELECT`-only to least-privilege application roles so `INSERT`, `UPDATE`, and `DELETE` tamper attempts fail with PostgreSQL `42501`.
+- **Tamper resistance enforced by PostgreSQL itself:** `auditstream.changes` is owned by a dedicated `NOLOGIN` role per database, written exclusively by `SECURITY DEFINER` triggers, and granted `SELECT`-only to least-privilege application roles so `INSERT`, `UPDATE`, and `DELETE` tamper attempts fail with PostgreSQL `42501`.
 - **Lossless pull-based export without a daemon:** `auditstream export` reads committed windows bounded by `xact_id >= cursor AND xact_id < pg_snapshot_xmin(pg_current_snapshot())`, flushing to JSON Lines or CSV before acknowledging the cursor — eliminating the missed-row bug inherent in naive `id > last_id` polling.
 - **Direct SQL and migration coverage:** Because capture lives in PostgreSQL triggers, out-of-band SQL edits and migrations are captured automatically with `session_user`.
 
@@ -45,7 +45,7 @@ Differentiators:
 
 - **Supported databases:** PostgreSQL 15–19 (verified identically across 15.20, 16.15, 17.12, 18.7, and 19.0). PostgreSQL 14 is EOL and unsupported.
 - **Trigger strategy:** Statement-level `INSERT` and `DELETE` (`REFERENCING NEW/OLD TABLE`), row-level `UPDATE` (`WHEN (OLD.* IS DISTINCT FROM NEW.*)`), and statement-level `TRUNCATE`. Excluded columns (such as `password_hash`) are stripped before storage; updates touching only excluded columns record nothing.
-- **Contract (`spec` v0.1):** Actor `type` MUST be `user | api_key | ai_agent | service | system`; `id` MUST be present; `onBehalfOf` MAY nest one actor one level deep; serialized actor + context JSON MUST NOT exceed 512 bytes (`<= 683` unpadded base64url chars); IDs-only by default (no names, emails, or IPs in SQL comments); malformed payloads NEVER abort the application write (`actor = NULL`, `actor_source = 'invalid'`).
+- **Contract (`spec` v0.2):** Actor `type` MUST be `user | api_key | ai_agent | service | system`; `id` MUST be present; `onBehalfOf` MAY nest one actor one level deep; serialized actor + context JSON MUST NOT exceed 512 bytes (`<= 683` unpadded base64url chars); IDs-only by default (no names, emails, or IPs in SQL comments); malformed payloads NEVER abort the application write (`actor = NULL`, `actor_source = 'invalid'`).
 - **Actor resolution precedence:** `1. set_config('auditstream.actor')` (explicit transaction override) → `2. /*auditstream='…'*/` trailing SQL comment → `3. request.jwt.claims` `sub` (Supabase/PostgREST) → `4. NULL` actor (`db_user = session_user`).
 - **Distribution & supply chain:** Single static Rust binary (`unsafe_code = forbid`) distributed via shell/PowerShell installers, Homebrew (`auditstream/tap/auditstream`), npm (`auditstream`), and multi-arch distroless Docker (`ghcr.io/auditstream/auditstream`); SLSA provenance attested, SonarCloud A, MIT license (no CLA, no DCO).
 - **Honest limits & deferred scope:**
@@ -66,10 +66,9 @@ Differentiators:
 
 All measurements below are recorded in `src/content/docs/evidence.md` (measured `2026-11-24` on PostgreSQL 19.0 + PgBouncer 1.26.1 + `auditstream` `--release` + Node v26.13.1):
 
-- **Durable disk PostgreSQL 19.0 (`fsync=on`, `synchronous_commit=on`, 16 clients):**
-  - Single-row `UPDATE` (`comment`): `6,376.6 tps` (**+3.2% / +5.1 µs/row** vs `6,588.9 tps` baseline).
-  - Single-row `INSERT` (`comment`): `6,458.5 tps` (**−0.2%** vs `6,443.1 tps` baseline).
-  - 10,000-row bulk `INSERT` (`comment`): `60.5 ms/stmt` (`+3.8 µs/row` vs `22.3 ms` baseline).
+- **Capture cost, 0.2.0 on PostgreSQL 19.0 (2026-11-29, raw output in `auditstream/bench/results/0.2.0`):**
+  - CPU-bound (`tmpfs`, 4 clients): single-row `UPDATE` `188,715` to `50,897 tps` (−73%), `INSERT` `200,873` to `57,265 tps` (−71%).
+  - Disk-bound (`fsync=on`, 16 clients): single-row `UPDATE` `6,591` to `6,152 tps` (−7%).
 - **CPU ceiling & bulk DML (`tmpfs`, heavy 368-byte AI-agent actor):**
   - 100,000-row bulk `INSERT`: `473.1 ms` (**211,372 rows/s**, `+3.7 µs/row`).
   - 10,000-row bulk `DELETE`: `46.9 ms` (**213,220 rows/s**, `+4.0 µs/row`).
