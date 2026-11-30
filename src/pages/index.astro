@@ -104,8 +104,8 @@ const installSnippets = [
   {
     key: "docker",
     label: "Docker",
-    display: `IMAGE=ghcr.io/auditstream/auditstream:0.2.2\ndocker run --rm --network host --user "$(id -u):$(id -g)" \\\n  -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE \\\n  init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE \\\n  export --format jsonl`,
-    copy: `IMAGE=ghcr.io/auditstream/auditstream:0.2.2\ndocker run --rm --network host --user "$(id -u):$(id -g)" -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE export --format jsonl`,
+    display: `IMAGE=ghcr.io/auditstream/auditstream:0.2.3\ndocker run --rm --network host --user "$(id -u):$(id -g)" \\\n  -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE \\\n  init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE \\\n  export --format jsonl`,
+    copy: `IMAGE=ghcr.io/auditstream/auditstream:0.2.3\ndocker run --rm --network host --user "$(id -u):$(id -g)" -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE export --format jsonl`,
   },
 ];
 
@@ -171,11 +171,11 @@ const heroInstallCmd = "brew install auditstream/tap/auditstream";
           </div>
 
           <div class="pillar">
-            <h2 class="pillar-title">Safe behind every pooler</h2>
+            <h2 class="pillar-title">Pooler-safe actors</h2>
             <p class="pillar-body">
               Actors travel in trailing SQL comments (AI agents
               <code class="ic">onBehalfOf</code> users), with <strong class="pillar-em">0 leaks</strong> across
-              2.4M PgBouncer transactions.
+              2.4M PgBouncer transactions. Also tested on Neon and Supabase; not on RDS Proxy.
             </p>
           </div>
 

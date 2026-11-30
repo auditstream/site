@@ -15,7 +15,7 @@ eyebrow: SDKS & LANGUAGES · PYTHON
 The planned SDK mirrors the [TypeScript SDK](/docs/typescript/) thin-adapter design: zero capture logic in Python, `contextvars.ContextVar` isolation, and automatic SQL comment tagging.
 
 - **Core (`auditstream`):** `with audit.as_(actor):` / `async with` scope manager, `audit.delegate()`, plus `audit.log()`, `audit.history()`, and `audit.query()`.
-- **SQLAlchemy, `psycopg` 3 &amp; `asyncpg`:** Trailing SQL comment tagging by default (pooler-safe across PgBouncer, Supavisor, and RDS Proxy), plus Alembic and Django migration support in the CLI.
+- **SQLAlchemy, `psycopg` 3 &amp; `asyncpg`:** Trailing SQL comment tagging by default (pooler-safe across PgBouncer, Neon, and Supavisor), plus Alembic and Django migration support in the CLI.
 - **FastAPI, LangGraph/PydanticAI &amp; Django:** Request and agent lifecycle integrations attaching authenticated user and AI agent actors across queries and background tasks.
 
 See the [Roadmap](/docs/roadmap/#v04-python-sdk-and-siem-export) for sequencing, or request a framework on [GitHub Discussions](https://github.com/auditstream/auditstream/discussions).
