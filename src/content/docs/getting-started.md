@@ -126,7 +126,7 @@ auditstream init \
 
 `auditstream init` generates idempotent Prisma, Drizzle, or SQL migrations containing:
 
-- **Schema & role:** `auditstream` schema, one `NOLOGIN` owner role per database, and SELECT-only grants for the roles in `capture.app_roles` ([Cloud & Security](/docs/cloud-and-security/)).
+- **Schema & role:** `auditstream` schema, one `NOLOGIN` owner role per database, and read access to the history plus `log_event()` for the roles in `capture.app_roles` ([Cloud & Security](/docs/cloud-and-security/)).
 - **Partitioned history:** Monthly `auditstream.changes` partitions three months ahead plus a `DEFAULT` partition.
 - **Indexes:** A BRIN index on `occurred_at` and a partial HASH index on `record_id` (`IS NOT NULL`).
 - **Hybrid triggers:** Statement-level INSERT/DELETE triggers, row-level UPDATE triggers, and TRUNCATE triggers.
@@ -190,7 +190,7 @@ auditstream export \
 | Dependency | Status | Notes |
 | :--- | :--- | :--- |
 | **PostgreSQL** | **15–19 (Supported)** | Verified on 15.20, 16.15, 17.12, 18.7, and 19.0 (PostgreSQL 14 EOL 2026-11-12) |
-| **MySQL** | Evaluating | Not supported yet — PostgreSQL 15–19 is the only engine in v0.1 |
+| **MySQL** | Evaluating | Not supported yet — PostgreSQL 15–19 is the only engine |
 | **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.5.0`) |
 | **Prisma** | **7.1+ (`7.x`)** | Official SQL comments plugin; Prisma 6 unsupported |
 | **Drizzle** | **0.45 and 1.x** | `auditComment()` on 1.x; `/pg`, `/postgres-js`, `/neon-http` on 0.45 & 1.x |

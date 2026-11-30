@@ -200,7 +200,7 @@ mode = "remove"
 ```
 
 - **Secrets in `capture.exclude`:** Strip password hashes, credentials, PAN/CVV, and tokens at capture time so triggers never store them in `auditstream.changes`; use `[[export.redaction.rules]]` for app events, `history` inspection, or two-tier exports.
-- **Top-level keys only (`record_id` untouched in v0.1):** Dot-paths (`metadata.ssn`) exit `2` at startup; untouched key order and arbitrary-precision PostgreSQL `numeric` values stay intact. `record_id` is never redacted in v0.1 — prefer surrogate primary keys and opaque `log_event()` `target` IDs (nested JSONB and `record_id` redaction are planned for v0.3).
+- **Top-level keys only (`record_id` untouched in v0.2):** Dot-paths (`metadata.ssn`) exit `2` at startup; untouched key order and arbitrary-precision PostgreSQL `numeric` values stay intact. `record_id` is never redacted in v0.1 — prefer surrogate primary keys and opaque `log_event()` `target` IDs (nested JSONB and `record_id` redaction are planned for v0.3).
 - **Fail-closed:** If a matching rule hits a non-object or malformed JSON payload, `export` exits `5` before writing or advancing the cursor, and `history` exits `5` before emitting the redaction note or writing to stdout (unless `--omit-payload` or `--unredacted` is passed).
 
 ## Exit codes
