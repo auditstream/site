@@ -11,7 +11,7 @@ Generated PostgreSQL triggers record row changes into monthly-partitioned `audit
 ## Trigger strategy
 
 - **Statement-level INSERT & DELETE:** Transition tables resolve the actor once per statement — **211k–213k rows/s** (+3.7–4.0 µs/row on PostgreSQL 19 tmpfs; **60.5 ms** / +3.8 µs/row for 10k durable-disk INSERT; [Benchmarks](/docs/evidence/)).
-- **Row-level UPDATE:** `WHEN (OLD.* IS DISTINCT FROM NEW.*)` skips no-ops and adds **+3.2% (+5.1 µs/row)** on durable disk. Single-statement bulk UPDATEs cap at **~15k rows/s** (+64.5 µs/row) because transition tables cannot correlate changed primary keys.
+- **Row-level UPDATE:** No-ops write no row. Capture takes **73%** of the single-row throughput when the CPU is the limit and **7%** when commits wait for the disk ([Benchmarks](/docs/evidence/)). Single-statement bulk UPDATEs cap at **~15k rows/s** (+64.5 µs/row) because transition tables cannot correlate changed primary keys.
 - **Statement-level TRUNCATE:** `AFTER TRUNCATE FOR EACH STATEMENT` records the truncated table and actor.
 - **Excluded columns:** Columns like `password_hash` are stripped before storing `before`/`after`; updates touching only excluded columns write no row.
 
@@ -68,7 +68,7 @@ Stopping at `pg_snapshot_xmin()` avoids missed rows when older transactions comm
 
 ## Tamper resistance
 
-Triggers execute as `SECURITY DEFINER` owned by `NOLOGIN` role `auditstream_owner` (`SET search_path = pg_catalog, pg_temp`), with SELECT-only grants for least-privilege application roles. Superusers, owners of audited tables and roles that can act as `auditstream_owner` can still bypass or rewrite history. See [Cloud, Poolers & Security](/docs/cloud-and-security/) for grant SQL and threat boundaries.
+Triggers execute as `SECURITY DEFINER` owned by the database's `NOLOGIN` owner role (`SET search_path = pg_catalog, pg_temp`), with SELECT-only grants for least-privilege application roles. Superusers, owners of audited tables and roles that can act as the owner role can still bypass or rewrite history. See [Cloud, Poolers & Security](/docs/cloud-and-security/) for grant SQL and threat boundaries.
 
 ## Triggers vs. WAL
 

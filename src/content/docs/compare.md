@@ -32,8 +32,8 @@ How Auditstream compares against PostgreSQL-native tools (`supa_audit`, DIY PL/p
 
 Trigger-based capture runs synchronously inside the write transaction, so the real trade-off depends on whether your workload is **disk-bound** or **CPU-bound**:
 
-- **Durable storage (`fsync=on`, `synchronous_commit=on`):** WAL commit latency (~150 µs/row) dominates. Single-row `UPDATE` overhead measures **+3.2% (+5.1 µs/row)** and single-row `INSERT` measures **−0.2%** (within noise).
-- **In-memory CPU ceiling (`tmpfs`, 210k–224k tps baseline):** Without disk flush latency, PL/pgSQL trigger work costs **+9.4 to +20.8 µs/row**, which reads as **−67% to −82% TPS** against an extreme 4.5 µs in-memory baseline.
+- **Durable storage (`fsync=on`, 16 clients, about 6.6k tps):** waiting for commits dominates; single-row `UPDATE` loses **7%** of its throughput (0.2.0, [raw output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.0)).
+- **CPU ceiling (`tmpfs`, 4 clients, 189k–201k tps without capture):** single-row `UPDATE` loses **73%** and `INSERT` **71%** of their throughput (0.2.0).
 - **Bulk DML (`tmpfs` vs. durable disk):** On `tmpfs`, statement-level transition-table triggers sustain **211k rows/s** bulk `INSERT` and **213k rows/s** bulk `DELETE` (+3.7–4.0 µs/row), while single-statement bulk `UPDATE` runs row-by-row and caps around **~15k rows/s** (+64.5 µs/row). On durable disk, 10k bulk `INSERT` completes in **60.5 ms/stmt** (+3.8 µs/row, ~165k rows/s).
 
 See the full methodology and raw numbers on [Benchmarks & Limits](/docs/evidence/).

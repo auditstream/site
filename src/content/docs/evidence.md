@@ -6,12 +6,12 @@ order: 10
 eyebrow: REFERENCE · BENCHMARKS
 ---
 
-All figures below were measured on live PostgreSQL instances (`pgbench`, `cargo xtask bench`, `--release` CLI) with **0 failed transactions**, **100% row-count verification**, and **0 actor leaks**.
+The capture cost was measured with 0.2.0; the other figures with 0.1.0 on 2026-11-24. All were measured on live PostgreSQL instances (`pgbench`, `cargo xtask bench`, `--release` CLI) with **0 failed transactions**, **100% row-count verification**, and **0 actor leaks**.
 
 <div class="docs-kpis">
   <div class="docs-kpi">
-    <div class="docs-kpi-val">+3.2%</div>
-    <div class="docs-kpi-label">Durable PostgreSQL 19 UPDATE (+5.1 µs/row)</div>
+    <div class="docs-kpi-val">−7% to −73%</div>
+    <div class="docs-kpi-label">0.2.0 single-row UPDATE: disk-bound to CPU-bound</div>
   </div>
   <div class="docs-kpi">
     <div class="docs-kpi-val">2.4M tx</div>
@@ -60,23 +60,22 @@ All figures below were measured on live PostgreSQL instances (`pgbench`, `cargo 
   </div>
 </dl>
 
-### Durable disk (PostgreSQL 19)
+### Capture cost (0.2.0)
 
-Durable storage (`fsync=on`, `synchronous_commit=on`, 16 clients, 8 jobs, 10 s runs, 5 bulk runs). WAL commit latency (~150 µs/row) dominates, leaving **+3.2% (+5.1 µs/row)** on UPDATE and **−0.2%** on INSERT:
+Capture runs inside the writing transaction, so its cost depends on what limits your writes. `cargo xtask bench` on 2026-11-29, PostgreSQL 19.0, medians of three 10 s samples ([raw output and commands](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.0)):
 
-| Workload | Throughput | µs/row | Overhead | +µs/row | Verified |
-| :--- | ---: | ---: | ---: | ---: | ---: |
-| Single-row UPDATE (baseline) | 6,588.9 tps | 151.8 | baseline | — | 0/65,810 |
-| Single-row UPDATE (comment) | **6,376.6 tps** | 156.8 | **+3.2%** | **+5.1 µs** | 63,691/63,691 |
-| Single-row UPDATE (`set_config`) | **6,413.6 tps** | 155.9 | **+2.7%** | **+4.1 µs** | 64,063/64,063 |
-| Single-row INSERT (baseline) | 6,443.1 tps | 155.2 | baseline | — | 0/64,369 |
-| Single-row INSERT (comment) | **6,458.5 tps** | 154.8 | **−0.2%** | **−0.4 µs** | 64,532/64,532 |
-| 10k bulk INSERT (baseline) | 22.3 ms/stmt | 2.2 | baseline | — | 0/50,000 |
-| 10k bulk INSERT (comment) | **60.5 ms/stmt** | 6.1 | +171.5% | **+3.8 µs** | 50,000/50,000 |
+| Workload | Without capture | With capture | Throughput |
+| :--- | ---: | ---: | ---: |
+| Single-row UPDATE, CPU-bound (`tmpfs`, `fsync=off`, 4 clients) | 188,715 tps | **50,897 tps** | **−73%** |
+| Single-row UPDATE with `set_config`, CPU-bound | 188,715 tps | **32,369 tps** | **−83%** |
+| Single-row INSERT, CPU-bound | 200,873 tps | **57,265 tps** | **−71%** |
+| Single-row UPDATE, disk-bound (`fsync=on`, 16 clients) | 6,591 tps | **6,152 tps** | **−7%** |
+| 10k bulk INSERT | 10.5 ms/stmt | **52.8 ms/stmt** | +4.2 µs/row |
+| 10k bulk UPDATE | 17.1 ms/stmt | **256.5 ms/stmt** | +23.9 µs/row |
 
-<p class="table-caption-cmd">Command: cargo xtask bench --clients 16 --jobs 8 --duration 10 --bulk-runs 5</p>
+When commits wait for the disk, the wait hides most of the work. The other disk-bound runs vary more between samples than with and without capture, so this page gives no number for them. Earlier versions of this page led with +3.2%, from one disk-bound run of 0.1.0 whose output was not kept.
 
-### CPU ceiling & bulk DML
+### CPU ceiling & bulk DML (0.1.0)
 
 In-memory `tmpfs` (`-M prepared`, 8–64 clients) isolates PL/pgSQL cost across 2-column and wide 15-column `invoice` tables with a 368-byte AI-agent actor:
 
@@ -153,7 +152,7 @@ Node v26.13.1 timings for `@auditstream/node` (`WeakMap` scope caching per immut
 ## Honest limits
 
 - **Bulk single-statement UPDATE (~15k rows/s):** Updating 10,000 rows in one statement runs row-by-row (665 ms, +64.5 µs/row) vs statement-level INSERT/DELETE (211k–213k/s, +3.7–4.0 µs/row), because transition tables cannot safely correlate changed PKs.
-- **CPU ceiling vs. durable disk:** In-memory `tmpfs` percentages (−67% to −82%) reflect a 210k–224k tps baseline (4.5 µs/row); on durable storage (`fsync=on`), single-row UPDATE overhead drops to **+3.2% (+5.1 µs/row)**.
+- **What limits your writes:** Capture costs CPU. It takes up to 73% of single-row UPDATE throughput when the CPU is the limit (0.2.0, 4 clients; −67% to −82% in the 0.1.0 runs above) and about 7% when commits wait for the disk.
 - **Aurora DSQL:** Unsupported; triggers are not available.
 - **CockroachDB:** Unsupported; triggers are in preview and `current_query()` is unverified.
 - **Prisma Accelerate:** SQL comment plugins are bypassed; use `auditTransaction()` (`set_config`) instead.
