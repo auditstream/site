@@ -7,13 +7,13 @@ eyebrow: GET STARTED · QUICKSTART
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.3</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.4</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.5.0</span>
 </div>
 
 ## 1. Install the CLI
 
-Install the prebuilt `auditstream` v0.2.3 binary:
+Install the prebuilt `auditstream` v0.2.4 binary:
 
 ```bash
 # Shell (macOS and Linux)
