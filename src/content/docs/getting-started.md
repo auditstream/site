@@ -7,13 +7,13 @@ eyebrow: GET STARTED · QUICKSTART
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.1</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.2</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.5.0</span>
 </div>
 
 ## 1. Install the CLI
 
-Install the prebuilt `auditstream` v0.2.1 binary:
+Install the prebuilt `auditstream` v0.2.2 binary:
 
 ```bash
 # Shell (macOS and Linux)
@@ -65,31 +65,42 @@ Or run a 60-second local demo against PostgreSQL (with `--exclude` PII redaction
 
 ```bash
 export DB="postgres://postgres:postgres@127.0.0.1:5432/postgres"
+export APP="postgres://app_user:app@127.0.0.1:5432/postgres"
 
 docker run -d --rm --name as-demo \
   -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:18
+
+until psql "$DB" -c "SELECT 1" >/dev/null 2>&1; do sleep 1; done
 
 psql "$DB" -c "CREATE TABLE public.invoice (
   id int PRIMARY KEY, status text NOT NULL, password_hash text
 );"
 
+# The application role: not a superuser, owns nothing
+psql "$DB" -c "CREATE ROLE app_user LOGIN PASSWORD 'app'" \
+  -c "GRANT SELECT, INSERT, UPDATE ON public.invoice TO app_user"
+
 auditstream --database-url "$DB" init --migrations sql \
-  --table public.invoice --exclude public.invoice.password_hash
+  --table public.invoice --exclude public.invoice.password_hash \
+  --app-role app_user
 
 psql "$DB" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql
 
 # 1) INSERT by user:usr_42
 #    {"type":"user","id":"usr_42"} -> canonical unpadded base64url
-psql "$DB" -c "INSERT INTO public.invoice VALUES (1, 'draft', 'secret')
+psql "$APP" -c "INSERT INTO public.invoice VALUES (1, 'draft', 'secret')
   /*auditstream='eyJ0eXBlIjoidXNlciIsImlkIjoidXNyXzQyIn0'*/;"
 
 # 2) UPDATE by ai_agent:billing-agent acting onBehalfOf user:usr_42
 #    {"type":"ai_agent","id":"billing-agent","onBehalfOf":{"type":"user","id":"usr_42"}}
-psql "$DB" -c "UPDATE public.invoice SET status = 'paid' WHERE id = 1
+psql "$APP" -c "UPDATE public.invoice SET status = 'paid' WHERE id = 1
   /*auditstream='eyJ0eXBlIjoiYWlfYWdlbnQiLCJpZCI6ImJpbGxpbmctYWdlbnQiLCJvbkJlaGFsZk9mIjp7InR5cGUiOiJ1c2VyIiwiaWQiOiJ1c3JfNDIifX0'*/;"
 
-auditstream --database-url "$DB" \
+auditstream --database-url "$APP" \
   history --table public.invoice --record-id 1
+
+# The application cannot change the history: ERROR:  42501
+psql "$APP" -v VERBOSITY=sqlstate -c "DELETE FROM auditstream.changes"
 ```
 
 Expected output (`password_hash` is stripped before capture; wrapped across two lines for width):

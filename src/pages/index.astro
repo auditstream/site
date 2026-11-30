@@ -74,6 +74,7 @@ const adapterTabs = [
 
 const initCmd =
   "auditstream init --migrations prisma \\\n  --table public.invoice --table public.users \\\n  --exclude public.users.password_hash";
+const applyCmd = "npx prisma migrate deploy";
 const exportCmd =
   "auditstream export --format jsonl --output audit.jsonl \\\n  --cursor-file cursor.json";
 const shellInstallDisplay =
@@ -85,26 +86,26 @@ const installSnippets = [
   {
     key: "brew",
     label: "Homebrew",
-    display: `brew install auditstream/tap/auditstream\n${initCmd}\n${exportCmd}`,
-    copy: `brew install auditstream/tap/auditstream\nauditstream init --migrations prisma --table public.invoice --table public.users --exclude public.users.password_hash\nauditstream export --format jsonl --output audit.jsonl --cursor-file cursor.json`,
+    display: `brew install auditstream/tap/auditstream\n${initCmd}\n${applyCmd}\n${exportCmd}`,
+    copy: `brew install auditstream/tap/auditstream\nauditstream init --migrations prisma --table public.invoice --table public.users --exclude public.users.password_hash\nnpx prisma migrate deploy\nauditstream export --format jsonl --output audit.jsonl --cursor-file cursor.json`,
   },
   {
     key: "shell",
     label: "Shell",
-    display: `${shellInstallDisplay}\n${initCmd}\n${exportCmd}`,
-    copy: `${shellInstallCopy}\nauditstream init --migrations prisma --table public.invoice --table public.users --exclude public.users.password_hash\nauditstream export --format jsonl --output audit.jsonl --cursor-file cursor.json`,
+    display: `${shellInstallDisplay}\n${initCmd}\n${applyCmd}\n${exportCmd}`,
+    copy: `${shellInstallCopy}\nauditstream init --migrations prisma --table public.invoice --table public.users --exclude public.users.password_hash\nnpx prisma migrate deploy\nauditstream export --format jsonl --output audit.jsonl --cursor-file cursor.json`,
   },
   {
     key: "npm",
     label: "npm",
-    display: `npm install -g auditstream\n${initCmd}\n${exportCmd}`,
-    copy: `npm install -g auditstream\nauditstream init --migrations prisma --table public.invoice --table public.users --exclude public.users.password_hash\nauditstream export --format jsonl --output audit.jsonl --cursor-file cursor.json`,
+    display: `npm install -g auditstream\n${initCmd}\n${applyCmd}\n${exportCmd}`,
+    copy: `npm install -g auditstream\nauditstream init --migrations prisma --table public.invoice --table public.users --exclude public.users.password_hash\nnpx prisma migrate deploy\nauditstream export --format jsonl --output audit.jsonl --cursor-file cursor.json`,
   },
   {
     key: "docker",
     label: "Docker",
-    display: `docker pull ghcr.io/auditstream/auditstream:0.1.0\ndocker run --rm -e DATABASE_URL -v "$PWD:/work" -w /work \\\n  ghcr.io/auditstream/auditstream:0.1.0 \\\n  init --migrations sql --table public.invoice\ndocker run --rm -e DATABASE_URL \\\n  ghcr.io/auditstream/auditstream:0.1.0 \\\n  export --format jsonl`,
-    copy: `docker pull ghcr.io/auditstream/auditstream:0.1.0\ndocker run --rm -e DATABASE_URL -v "$PWD:/work" -w /work ghcr.io/auditstream/auditstream:0.1.0 init --migrations sql --table public.invoice\ndocker run --rm -e DATABASE_URL ghcr.io/auditstream/auditstream:0.1.0 export --format jsonl`,
+    display: `IMAGE=ghcr.io/auditstream/auditstream:0.2.2\ndocker run --rm --network host --user "$(id -u):$(id -g)" \\\n  -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE \\\n  init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE \\\n  export --format jsonl`,
+    copy: `IMAGE=ghcr.io/auditstream/auditstream:0.2.2\ndocker run --rm --network host --user "$(id -u):$(id -g)" -e DATABASE_URL -v "$PWD:/work" -w /work $IMAGE init --migrations sql --table public.invoice\npsql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/*_auditstream.sql\ndocker run --rm --network host -e DATABASE_URL $IMAGE export --format jsonl`,
   },
 ];
 

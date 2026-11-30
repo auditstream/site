@@ -6,7 +6,7 @@ order: 6
 eyebrow: OPERATE · CLI REFERENCE
 ---
 
-The static `auditstream` v0.2.1 CLI handles migrations, drift checks, history, and `xid8` exports — data writes to stdout; logs and diagnostics write to stderr.
+The static `auditstream` v0.2.2 CLI handles migrations, drift checks, history, and `xid8` exports — data writes to stdout; logs and diagnostics write to stderr.
 
 ## Global options
 
@@ -29,10 +29,11 @@ auditstream init \
   --migrations prisma \
   --table public.invoice \
   --table public.users \
-  --exclude public.users.password_hash
+  --exclude public.users.password_hash \
+  --app-role app_user
 ```
 
-Use `--dry-run` to preview SQL on stdout, or `--out <dir>` to override default migration folders (`prisma/migrations`, `drizzle`, `migrations`).
+`--app-role` (repeatable) adds to `capture.app_roles`: the migration lets the role read the history and call `log_event()`. Use `--dry-run` to preview SQL on stdout, or `--out <dir>` to override default migration folders (`prisma/migrations`, `drizzle`, `migrations`).
 
 ### status
 
@@ -59,10 +60,10 @@ Runs all drift checks inside a `READ ONLY` transaction and exits `1` when findin
 - `disabled` — trigger or child-partition clone is disabled (`tgenabled = 'D'`) or replica-only (`'R'`).
 - `outdated` — helper function body/signature/security settings, `changes_pkey` or history index definition, child partition kind/`DEFAULT` name, or trigger definition/exclusions drifted.
 - `partitioned_table` (warning) — audited table is partitioned (direct child writes bypass statement triggers).
-- `default_partition_rows` — rows stranded in `auditstream.changes_default`, blocking partition attachment.
+- `default_partition_rows` — rows stranded in `auditstream.changes_default`, blocking partition attachment; `--fix` prints the SQL that moves them (`repair_sql` in JSON).
 - `insufficient_partitions` — the partition of the current UTC month is missing, or fewer than three contiguous monthly partitions exist ahead of it.
 - `invalid_exclusion` — primary key, dropped/renamed, or unverified table column listed in `capture.exclude` or on an installed trigger.
-- `unsafe_privileges` — unexpected `PUBLIC`/non-owner grants on audit objects or child partitions, unsafe owner role attributes/memberships, or `session_replication_role` grants/`replica` overrides.
+- `unsafe_privileges` — unexpected `PUBLIC`/non-owner grants on audit objects or child partitions, unsafe owner role attributes/memberships, an application role that is a superuser, has `CREATEROLE`, owns an audited table or belongs to the owner role, or `session_replication_role` grants/`replica` overrides.
 - `invalid_ownership` — audit schema, history table/partitions, sequence, or helper function not owned by the database's owner role.
 - `tampered_history` — unexpected trigger, rewrite rule, or Row-Level Security on `changes` or its partitions, or unexpected helper function overload in the audit schema.
 
@@ -74,16 +75,16 @@ auditstream verify --format json
 auditstream verify --fix
 ```
 
-Schedule in GitHub Actions using the reusable subpath action (verifies SHA-256 before extraction — pin both the action ref `>= auditstream-v0.2.1` or full commit SHA and `version`, and pass optional `sha256` from `sha256.sum` using the `-musl` archive on Linux):
+Schedule in GitHub Actions using the reusable subpath action (verifies SHA-256 before extraction — pin both the action ref `>= auditstream-v0.2.2` or full commit SHA and `version`, and pass optional `sha256` from `sha256.sum` using the `-musl` archive on Linux):
 
 ```yaml
 - uses: actions/checkout@v4
   with:
     persist-credentials: false
 
-- uses: auditstream/auditstream/actions/setup@auditstream-v0.2.1
+- uses: auditstream/auditstream/actions/setup@auditstream-v0.2.2
   with:
-    version: "0.2.1"
+    version: "0.2.2"
 
 - name: Verify PostgreSQL audit trail health
   env:
