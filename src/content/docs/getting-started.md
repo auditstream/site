@@ -157,7 +157,8 @@ Without it nothing is lost: later events are stored in the `DEFAULT` partition a
 Install `@auditstream/node` v0.6.0 with your ORM and PostgreSQL driver adapter:
 
 ```bash
-pnpm add @auditstream/node @auditstream/prisma @prisma/adapter-pg pg
+pnpm add @auditstream/node @auditstream/prisma @prisma/client@7 @prisma/adapter-pg@7 pg
+pnpm add -D prisma@7
 ```
 
 Attach `auditstream()` to `PrismaClient` and wrap awaited queries in `audit.as(actor, fn)`:
