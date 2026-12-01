@@ -70,7 +70,7 @@ eyebrow: GET STARTED · OVERVIEW
   <a class="docs-card" href="/docs/cloud-and-security/">
     <div class="docs-card-tag">Operate</div>
     <div class="docs-card-title">Cloud, Poolers &amp; Security</div>
-    <div class="docs-card-desc">Deploy behind PgBouncer, Neon, Supabase, or RDS Proxy with least-privilege roles.</div>
+    <div class="docs-card-desc">Deploy behind PgBouncer, Neon, or Supabase with least-privilege roles.</div>
   </a>
   <a class="docs-card" href="/docs/capture/">
     <div class="docs-card-tag">Reference</div>

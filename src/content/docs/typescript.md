@@ -141,7 +141,7 @@ Verified against live PostgreSQL concurrency tests:
 
 - **Always await inside `audit.as()`.** Prisma and Drizzle queries are lazy; unawaited returns dropped the actor in 7/7 tests, so `audit.as()` awaits its callback inside the scope.
 - **Wrap Prisma clients.** Prisma sends the queries of concurrent transactions in the async context of one of them; without `wrapPrisma()` 40 of 50 changes in a worst-case test named the wrong actor, with it 0.
-- **Read actors at `pool.query` entry.** Reading inside `client.query` misattributed 4/20 queued writes; reading at `pool.query` entry produced **0 wrong actors across 60+ concurrent writes**.
+- **Read actors at `pool.query` entry.** Reading inside `client.query` misattributed 4 of 20 queued writes; reading at `pool.query` entry misattributed 0 of 60 ([experiment](https://github.com/auditstream/auditstream/blob/main/docs/handbook/evidence.md)).
 - **Use `AsyncLocalStorage.run()` only.** `enterWith()` is unavailable on Cloudflare Workers (`nodejs_als` or compat ≥ 2026-08-04); in Next.js 16, wrap handlers with `withAudit` and `auditAction`.
 - **Keep app events explicit.** Adapters never build DB audit rows; log non-DB events (exports, logins) via `audit.log(exec, event)` calling `auditstream.log_event()`.
 

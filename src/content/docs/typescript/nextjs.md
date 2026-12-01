@@ -81,7 +81,7 @@ export const approveInvoice = auditAppAction(async (invoiceId: string) => {
 
 > **Validate client headers:** `safeRequestId()` returns a request ID with 1 to 64 characters from `A-Z a-z 0-9 . _ -` and `undefined` otherwise. Bound any other client-supplied value (such as an opt-in `userAgent`) before placing it in `context`: an empty, malformed or oversized one fails the request with `INVALID_CONTEXT` or `PAYLOAD_TOO_LARGE` (512 bytes for actor and context together).
 
-> **Why not Next.js `proxy`?** `AsyncLocalStorage` does not propagate across the Next.js 16 `proxy` boundary into Route Handlers or Server Actions. Always bind the verified session in the wrappers.
+> **Why not Next.js `proxy`?** Next.js runs `proxy` separately from your render code and tells you [not to rely on shared modules or globals](https://nextjs.org/docs/app/api-reference/file-conventions/proxy) there, so a scope opened in it does not reach Route Handlers or Server Actions. Always bind the verified session in the wrappers.
 
 ## Exposing audit feeds safely
 

@@ -18,6 +18,8 @@ How Auditstream compares against PostgreSQL-native tools (`supa_audit`, DIY PL/p
 | **Drift & CI** | `auditstream verify` in CI (`--fix` pre-creates future partitions) | None built in | Manual audits; silent drift on DDL changes | Config check only |
 | **Deployment** | Plain SQL migrations on any PostgreSQL 15–19 (no extension) | Pure-SQL extension / script (needs `uuid-ossp`; repo archived Feb 2025) | Plain SQL migrations | Requires `pgaudit` extension + log sink |
 
+Sources: [`supa_audit`](https://github.com/supabase/supa_audit) ([archived on 2025-02-16](https://github.com/supabase/supa_audit), [control file](https://github.com/supabase/supa_audit/blob/main/supa_audit.control)), [pgAudit](https://github.com/pgaudit/pgaudit#readme). Checked on 2026-12-01.
+
 ## CDC, SaaS, and application logging
 
 | Requirement | Auditstream | Bemi (WAL / CDC) | Debezium CDC | WorkOS Audit Logs | App&nbsp;logging |
@@ -27,6 +29,8 @@ How Auditstream compares against PostgreSQL-native tools (`supa_audit`, DIY PL/p
 | **Infra & WAL** | Zero daemon · standard PostgreSQL 15–19 | `wal_level=logical` + `REPLICA IDENTITY FULL` + slot + worker | `wal_level=logical` + Kafka Connect / 24×7 consumer | Managed SaaS (zero DB load) | None (you own schema & ops) |
 | **Poolers** | Pool-safe (0 leaks / 2.4M PgBouncer tx) | Comment context survives transaction poolers | Dedicated replication slot | N/A (HTTP API outside PostgreSQL) | Pool-safe (standard app SQL or external logs) |
 | **Compliance & UI** | `export` JSONL/CSV + copy-paste [BFF Activity Feed](/docs/typescript/activity-feed/) | Worker-managed storage & queries | Stream to Kafka/SIEM consumers | Turnkey admin portal & SIEM Log Streams | Build everything yourself |
+
+Sources: Bemi [requirements](https://github.com/BemiHQ/bemi-io#readme) and its [context trigger](https://github.com/BemiHQ/bemi-prisma/blob/main/src/cli.ts), the [Debezium PostgreSQL connector](https://debezium.io/documentation/reference/stable/connectors/postgresql.html), [WorkOS Audit Logs](https://workos.com/docs/audit-logs). Checked on 2026-12-01.
 
 ## Performance nuance: durable disk vs. CPU ceiling
 

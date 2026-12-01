@@ -99,6 +99,6 @@ await audit.as({ type: "user", id: "usr_42" }, async () => {
 | Requirement | Supported | Notes |
 | :--- | :--- | :--- |
 | **Prisma** | `7.1+` (`7.x`) | Prisma 6 is unsupported (no SQL comments plugin) |
-| **Driver adapters** | `@prisma/adapter-pg` | Verified across PgBouncer 1.26, Neon, and Supabase Supavisor |
-| **Accelerate** | Via `auditTransaction()` | Uses transaction-local `set_config(..., true)` |
+| **Driver adapters** | `@prisma/adapter-pg` | In CI on PostgreSQL 15–19, directly and through PgBouncer 1.26. Neon and Supabase Supavisor were tried once, on 2026-11-24, before the first release |
+| **Accelerate** | Not tested | `auditTransaction()` does not depend on SQL comments |
 | **End-to-end example** | [`examples/next-prisma`](https://github.com/auditstream/auditstream-js/tree/main/examples/next-prisma) | Full Next.js 16 + Prisma 7 reference app |

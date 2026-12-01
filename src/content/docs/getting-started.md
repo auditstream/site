@@ -217,6 +217,6 @@ auditstream export \
 | **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL 15–19 is the only engine |
 | **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.7.1`) |
 | **Prisma** | **7.1+ (`7.x`)** | Official SQL comments plugin; Prisma 6 unsupported |
-| **Drizzle** | **0.45 and 1.x** | `auditComment()` on 1.x; `/pg`, `/postgres-js`, `/neon-http` on 0.45 & 1.x |
+| **Drizzle** | **0.45.2+ and 1.0 release candidates** | `auditComment()` on 1.0; `/pg`, `/postgres-js`, `/neon-http` on both; in CI on the oldest and the newest of each |
 | **Python SDK** | Planned | No native SDK yet — attribute writes via `psycopg` today ([Python](/docs/python/)) |
 | **Runtimes** | Node, Bun, Deno, Workers | `AsyncLocalStorage.run()` only (Workers: `nodejs_als` or compat ≥ 2026-08-04) |

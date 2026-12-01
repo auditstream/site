@@ -20,7 +20,7 @@ Generated PostgreSQL triggers record row changes into monthly-partitioned `audit
 Inside every trigger, PostgreSQL resolves the acting identity in strict precedence ([Wire Format & Spec](/docs/contract/)):
 
 1. `nullif(current_setting('auditstream.actor', true), '')` — transaction-local `set_config(..., true)`.
-2. Trailing `/*auditstream='<base64url>'*/` in `right(current_query(), 4096)` — pure string builtins (zero regexes), validating ≤ 683 chars / ≤ 512 bytes.
+2. Trailing `/*auditstream='<base64url>'*/` in `right(current_query(), 4096)` — read with string functions and one character-class check, validating ≤ 683 chars / ≤ 512 bytes.
 3. The `sub` claim from `request.jwt.claims` (Supabase and PostgREST callers).
 4. `NULL` actor, recording `db_user = session_user`.
 

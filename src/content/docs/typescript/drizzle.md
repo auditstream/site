@@ -122,4 +122,4 @@ await audit.as({ type: "user", id: "usr_42" }, async () => {
 
 ## Concurrency guarantee
 
-`wrapPgPool` reads the active `AsyncLocalStorage` scope at **`pool.query` entry** — before a query waits in the connection queue. Reading at `client.query` misattributed 4/20 queued writes under load; capturing at `pool.query` entry produced **0 wrong actors across 60+ concurrent writes** and **2.4M PgBouncer transactions** ([Benchmarks & Limits](/docs/evidence/)).
+`wrapPgPool` reads the active `AsyncLocalStorage` scope at **`pool.query` entry** — before a query waits in the connection queue. Reading at `client.query` misattributed 4 of 20 queued writes; reading at `pool.query` entry misattributed 0 of 60 ([experiment](https://github.com/auditstream/auditstream/blob/main/docs/handbook/evidence.md)). CI repeats it with 40 concurrent actors on 5 connections, directly and through PgBouncer ([test](https://github.com/auditstream/auditstream-js/blob/main/packages/drizzle/test/integration/engine/engine.test.ts)).

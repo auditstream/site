@@ -20,7 +20,7 @@ Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** conne
 | **AWS RDS Proxy** | Trailing SQL comment | **Not tested.** [AWS documents](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) that `set_config(..., true)` pins the session and names no rule about comments for PostgreSQL. A statement over 16 KB pins it in any case. |
 | **Prisma Accelerate** | `auditTransaction()` (`set_config`) | **Not tested.** [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, not whether comments reach the database. [Retires on December 1, 2026](https://www.prisma.io/docs/accelerate) for databases outside Prisma Postgres. |
 
-> **Engines not supported:** **MySQL** is [demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated); **Aurora DSQL** lacks triggers; **CockroachDB** triggers and `current_query()` behavior remain unverified.
+> **Engines not supported:** **MySQL** is [demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated); **Aurora DSQL** [has no triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-unsupported-features.html); **CockroachDB** is not tested and [has no `TRUNCATE` triggers](https://www.cockroachlabs.com/docs/stable/triggers#known-limitations).
 
 ## Tamper resistance
 

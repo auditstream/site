@@ -28,7 +28,7 @@ Auditstream ships in small, serial milestones — stabilizing PostgreSQL capture
 
 - **Engine and security hardening:** Stricter `auditstream verify` coverage (including `log_event()`, object ownership/ACLs across child partitions, rules/triggers/RLS, and excluded-column drift), one owner role per database, partition row movement recorded as one event, function-hash tracking with migration refreshes, `lock_timeout` guards, safe trigger handling for non-equality column types (`json`, `xml`, `point`, PostGIS, `citext`), failover/PITR cursor validation with boundary anchors, JSON operational telemetry, and strict actor/context validation with restrictive file and credential handling.
 - **First-10-minute DX:** Field-by-field terminal diffs (`auditstream history --diff`), configured `history` redaction (`--redact`, `--unredacted`, `--omit-payload`), complete terminal control-character sanitization, improved `init` ergonomics, and decoupled PostgreSQL driver wrappers (`wrapPgPool`, `wrapPostgresJs`, `wrapNeonHttp`) free of mandatory ORM peer dependencies.
-- **CI packaging and local onboarding:** Reusable GitHub Action for `auditstream verify` in CI and single-command `docker-compose` examples. **Prisma 8** is tracked upstream and will be supported once its stable release exposes a SQL comments API.
+- **CI packaging and local onboarding:** Reusable GitHub Action for `auditstream verify` in CI and single-command `docker-compose` examples. **Prisma 8** waits for its stable release ([`auditstream-js#140`](https://github.com/auditstream/auditstream-js/issues/140)).
 
 ### v0.3: Partition retention and agentic attribution
 
