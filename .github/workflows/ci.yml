@@ -140,7 +140,8 @@ jobs:
           ref: ${{ steps.page.outputs.ref }}
           path: engine
           persist-credentials: false
-      - uses: ./engine/actions/setup
+      # The rule takes ./ for this repository, but the directory holds auditstream/auditstream.
+      - uses: ./engine/actions/setup # zizmor: ignore[self-repository]
         with:
           version: ${{ steps.page.outputs.version }}
       - run: node scripts/run-demo.mjs demo
