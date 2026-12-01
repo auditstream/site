@@ -29,7 +29,9 @@ Register `@auditstream/node/hono` **after** your authentication middleware on th
 
 ```ts
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { jwt, type JwtVariables } from "hono/jwt";
+import { AuditstreamError, safeRequestId } from "@auditstream/node";
 import { auditstream } from "@auditstream/node/hono";
 
 type AppEnv = { Variables: JwtVariables<{ sub?: unknown } | undefined> };
@@ -42,23 +44,34 @@ app.use("/api/*", jwt({ secret: process.env.JWT_SECRET!, alg: "HS256" }));
 app.use(
   "/api/*",
   auditstream<AppEnv>({
+    required: true, // deny the request when no actor is resolved
     actor: (c) => {
       const rawSub = c.get("jwtPayload")?.sub;
       const sub = typeof rawSub === "string" ? rawSub.trim() : "";
       return sub.length > 0 ? { type: "user", id: sub } : undefined;
     },
-    context: (c) => {
-      const requestId = c.req.header("x-request-id");
-      return requestId !== undefined && /^[A-Za-z0-9._-]{1,64}$/.test(requestId)
-        ? { requestId, source: "api" }
-        : { source: "api" };
-    },
+    context: (c) => ({
+      requestId: safeRequestId(c.req.header("x-request-id")),
+      source: "api",
+    }),
   }),
 );
+
+// 3. Answer denied requests
+app.onError((error, c) => {
+  if (error instanceof AuditstreamError && error.code === "INVALID_ACTOR") {
+    return c.json({ error: "unauthorized" }, 401);
+  }
+  if (error instanceof HTTPException) {
+    return error.getResponse(); // keeps the 401 of jwt()
+  }
+  console.error(error);
+  return c.json({ error: "internal error" }, 500);
+});
 ```
 
-- **Middleware order matters:** Mounting `auditstream()` *before* authentication (or on `"*"` while `jwt()` runs on `"/api/*"`) silently records `actor = NULL` and skips `context`. On strictly authenticated route prefixes, fail closed (for example, throw `new HTTPException(401)`) if an expected identity claim is missing.
-- **Type the resolvers:** Pass your `Env` (`auditstream<AppEnv>`), or wrap with `createFactory<AppEnv>().createMiddleware(...)`. Without it, `c.get("typo")` compiles, returns `undefined`, and records `actor = NULL`.
+- **Middleware order matters:** Mounting `auditstream()` *before* authentication (or on `"*"` while `jwt()` runs on `"/api/*"`) records `actor = NULL` and skips `context`. With `required: true` the request is denied instead: the route does not run and `onError` receives an `AuditstreamError` with the code `INVALID_ACTOR`. Leave it out on routes that also serve anonymous requests.
+- **Type the resolvers:** Pass your `Env` (`auditstream<AppEnv>`), or wrap with `createFactory<AppEnv>().createMiddleware(...)`. Without it, `c.get("typo")` compiles, returns `undefined`, and the request has no actor.
 - **Opaque IDs only:** Ensure `sub` is an opaque identifier rather than an email address or PII — trailing SQL comments appear in `pg_stat_activity` and PostgreSQL logs.
 - **Other auth providers & `async` resolvers:** Using Better Auth, Clerk, Supabase, or custom session middleware? `actor` may be `async` (for example `async (c) => { ... }`) or read any verified `c.get(...)` variable set by upstream middleware.
 - **Full example:** See the runnable [Hono + Drizzle demo](https://github.com/auditstream/auditstream-js/tree/main/examples/hono-drizzle) in the SDK monorepo for pool wrapping, migrations, and transaction savepoints (it uses a demo-only `x-demo-user` header for local `curl` testing — replace it with verified authentication in production).
@@ -68,7 +81,8 @@ app.use(
 Register `@auditstream/node/express` **after** your session or JWT middleware populates `req.user`:
 
 ```ts
-import express, { type Request } from "express";
+import express, { type ErrorRequestHandler, type Request } from "express";
+import { AuditstreamError, safeRequestId } from "@auditstream/node";
 import { auditstream } from "@auditstream/node/express";
 import { authMiddleware } from "./auth";
 
@@ -85,6 +99,7 @@ app.use("/api", authMiddleware);
 app.use(
   "/api",
   auditstream<AuthedRequest>({
+    required: true, // deny the request when no actor is resolved
     actor: (req) => {
       const rawId = req.user?.id;
       const id =
@@ -95,18 +110,26 @@ app.use(
             : "";
       return id.length > 0 ? { type: "user", id } : undefined;
     },
-    context: (req) => {
-      const requestId = req.header("x-request-id");
-      return requestId !== undefined && /^[A-Za-z0-9._-]{1,64}$/.test(requestId)
-        ? { requestId, source: "api" }
-        : { source: "api" };
-    },
+    context: (req) => ({
+      requestId: safeRequestId(req.header("x-request-id")),
+      source: "api",
+    }),
   }),
 );
+
+// 3. After your routes, answer denied requests
+const onError: ErrorRequestHandler = (error, _req, res, next) => {
+  if (!res.headersSent && error instanceof AuditstreamError && error.code === "INVALID_ACTOR") {
+    res.status(401).json({ error: "unauthorized" });
+    return;
+  }
+  next(error);
+};
+app.use(onError);
 ```
 
 - **Identity in `res.locals`:** Resolvers also receive `res`. Pass a second type: `auditstream<Request, AuthLocals>({ actor: (_req, res) => ... })`.
-- **Denying a request:** Auditstream does not replace your auth middleware. To stop a request, throw or reject: the error goes to your Express error handler and the route does not run. A complete response from a resolver, such as `res.status(401).json(...)`, also stops it. A response that finishes later (`res.render()` with an asynchronous engine, `res.sendFile()`, a stream) is not detected, and the route runs.
+- **Denying a request:** Auditstream does not replace your auth middleware. `required: true` stops a request that has no actor. To stop any other request, throw or reject: the error goes to your Express error handler and the route does not run. A complete response from a resolver, such as `res.status(401).json(...)`, also stops it. A response that finishes later (`res.render()` with an asynchronous engine, `res.sendFile()`, a stream) is not detected, and the route runs.
 - **Error handlers:** An error thrown after a response still reaches them, so check `res.headersSent`.
 - **Timeouts:** The route does not run when the response ended while the resolvers ran.
 
@@ -114,11 +137,11 @@ app.use(
 
 `context` is optional and is only invoked when `actor` returns an `Actor`.
 
-> **Validate actor and context values:** `actor` (`id`, `tenant`, `onBehalfOf`) and `context` (`requestId`, `source`, opt-in `ip` and `userAgent`) share one **512-byte serialized UTF-8 JSON limit** and reject NUL (`\u0000`) or unpaired UTF-16 surrogates. Violating those rules throws `AuditstreamError` (`INVALID_ACTOR`, `INVALID_CONTEXT`, or `PAYLOAD_TOO_LARGE`) and aborts the request with **HTTP 500** before route handlers run. Always bound client headers such as `x-request-id` (and overwrite them at a trusted proxy/gateway if relied on for correlation), and map long federated OIDC/SAML `sub` claims to internal opaque IDs so `actor` + `context` stays well under 512 bytes.
+> **Validate actor and context values:** `actor` (`id`, `tenant`, `onBehalfOf`) and `context` (`requestId`, `source`, opt-in `ip` and `userAgent`) share one **512-byte serialized UTF-8 JSON limit** and reject NUL (`\u0000`) or unpaired UTF-16 surrogates. Violating those rules throws `AuditstreamError` (`INVALID_ACTOR`, `INVALID_CONTEXT`, or `PAYLOAD_TOO_LARGE`) before route handlers run, which answers **HTTP 500** unless your error handler maps the code. `safeRequestId()` returns a request ID with 1 to 64 characters from `A-Z a-z 0-9 . _ -` and `undefined` otherwise, without truncating; bound any other client header yourself (and overwrite `x-request-id` at a trusted proxy/gateway if relied on for correlation), and map long federated OIDC/SAML `sub` claims to internal opaque IDs so `actor` + `context` stays well under 512 bytes.
 
 ## Public & nested scopes
 
-- **Returning `undefined`:** Public or unauthenticated routes stay untagged — PostgreSQL still captures any audited write with `actor = NULL` and `db_user = session_user`.
+- **Returning `undefined`:** Without `required`, public or unauthenticated routes stay untagged — PostgreSQL still captures any audited write with `actor = NULL` and `db_user = session_user`.
 - **Overriding inside a request:** Calling [`audit.as(agentActor, fn)`](/docs/typescript/#scope-binding-auditas) from `@auditstream/node` inside a route handler temporarily replaces the entire outer scope for that callback (for example, attributing an AI tool call `onBehalfOf` the signed-in user) and restores the outer request scope automatically when it resolves. Pass `{ context: audit.current()?.context }` to preserve `requestId` and `source`, copy `tenant` onto `agentActor` if needed, and keep `onBehalfOf` strictly one level deep.
 
 ## Verify attribution

@@ -7,7 +7,7 @@ order: 3.3
 eyebrow: TYPESCRIPT · NEXT.JS
 ---
 
-`@auditstream/node/next` provides `withAudit` for Route Handlers and `auditAction` for Server Actions so every awaited [Prisma](/docs/typescript/prisma/) or [Drizzle](/docs/typescript/drizzle/) mutation automatically inherits the verified session actor.
+`@auditstream/node/next` provides wrappers for Route Handlers and Server Actions so every awaited [Prisma](/docs/typescript/prisma/) or [Drizzle](/docs/typescript/drizzle/) mutation automatically inherits the verified session actor.
 
 ## Install
 
@@ -16,49 +16,72 @@ pnpm add @auditstream/node
 # Plus your ORM adapter (@auditstream/prisma or @auditstream/drizzle)
 ```
 
-## Handlers & Actions
+## Configure the actor once
 
-Bind the verified session at the handler or action boundary:
+Create the wrappers for your app from the verified session (`@auditstream/node` 0.6.0 or newer):
 
 ```ts
-import { withAudit, auditAction } from "@auditstream/node/next";
-import { db } from "@/lib/db";
+// lib/audit.ts
+import { safeRequestId } from "@auditstream/node";
+import { createAuditAction, createWithAudit } from "@auditstream/node/next";
 import { getVerifiedSessionActor } from "@/lib/auth";
 
-export const POST = withAudit(
-  async (request: Request) => {
-    const body = await request.json();
-    await db.invoice.update({
-      where: { id: body.invoiceId },
-      data: { status: "paid" },
-    });
-    return Response.json({ ok: true });
-  },
-  {
-    actor: async () => await getVerifiedSessionActor(),
-    context: (request) => {
-      const requestId = request.headers.get("x-request-id");
-      return requestId && /^[A-Za-z0-9._-]{1,64}$/.test(requestId)
-        ? { requestId, source: "next-route" }
-        : { source: "next-route" };
-    },
-  },
-);
+export const withAppAudit = createWithAudit({
+  required: true, // deny the request when no actor is resolved
+  actor: async () => await getVerifiedSessionActor(),
+  context: (request) => ({
+    requestId: safeRequestId(request.headers.get("x-request-id")),
+    source: "next-route",
+  }),
+});
 
-export const approveInvoice = auditAction(
-  async (invoiceId: string) => {
-    await db.invoice.update({
-      where: { id: invoiceId },
-      data: { status: "paid" },
-    });
-  },
-  { actor: async () => await getVerifiedSessionActor() },
-);
+export const auditAppAction = createAuditAction({
+  required: true,
+  actor: async () => await getVerifiedSessionActor(),
+});
 ```
 
-> **Validate client headers:** Always validate and bound client-supplied headers such as `x-request-id` (and opt-in `userAgent`) before placing them in `context`. Empty, malformed (NUL or unpaired surrogate), or oversized headers can trigger `INVALID_CONTEXT` or exceed the 512-byte serialized actor+context payload limit (`PAYLOAD_TOO_LARGE`).
+## Handlers & Actions
 
-> **Why not Next.js `proxy`?** `AsyncLocalStorage` does not propagate across the Next.js 16 `proxy` boundary into Route Handlers or Server Actions. Always bind the verified session inside `withAudit` and `auditAction`.
+Wrap each Route Handler and Server Action. The request, route context, arguments and result are inferred:
+
+```ts
+// app/api/invoices/route.ts
+import { withAppAudit } from "@/lib/audit";
+import { db } from "@/lib/db";
+
+export const POST = withAppAudit(async (request: Request) => {
+  const body = await request.json();
+  await db.invoice.update({
+    where: { id: body.invoiceId },
+    data: { status: "paid" },
+  });
+  return Response.json({ ok: true });
+});
+```
+
+```ts
+// app/actions.ts
+"use server";
+import { auditAppAction } from "@/lib/audit";
+import { db } from "@/lib/db";
+
+export const approveInvoice = auditAppAction(async (invoiceId: string) => {
+  await db.invoice.update({
+    where: { id: invoiceId },
+    data: { status: "paid" },
+  });
+});
+```
+
+- **Options for one handler:** A second argument replaces single options, for example `withAppAudit(handler, { required: false })` on a public route. `withAudit(handler, options)` and `auditAction(action, options)` take all the options on each call.
+- **Denied requests:** With `required: true`, a request with no actor does not run the handler: the wrapper rejects with an `AuditstreamError` with the code `INVALID_ACTOR`. Next.js answers an uncaught error with `500`, so catch it around the call to answer `401`, or check the session first.
+- **Server Action arguments come from the client.** Resolve the actor from a verified session, never from them.
+- **Typed requests:** Use `createWithAudit<NextRequest>({ ... })` when the resolvers read `NextRequest` properties.
+
+> **Validate client headers:** `safeRequestId()` returns a request ID with 1 to 64 characters from `A-Z a-z 0-9 . _ -` and `undefined` otherwise. Bound any other client-supplied value (such as an opt-in `userAgent`) before placing it in `context`: an empty, malformed or oversized one fails the request with `INVALID_CONTEXT` or `PAYLOAD_TOO_LARGE` (512 bytes for actor and context together).
+
+> **Why not Next.js `proxy`?** `AsyncLocalStorage` does not propagate across the Next.js 16 `proxy` boundary into Route Handlers or Server Actions. Always bind the verified session in the wrappers.
 
 ## Exposing audit feeds safely
 
