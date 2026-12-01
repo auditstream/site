@@ -28,8 +28,11 @@ Apply the generated migration on a direct (non-pooled) PostgreSQL connection via
 `@auditstream/prisma` targets Prisma `7.1+` (`>=7.1.0 <8`) with a driver adapter such as `@prisma/adapter-pg`:
 
 ```bash
-pnpm add @auditstream/node @auditstream/prisma @prisma/adapter-pg pg
+pnpm add @auditstream/node @auditstream/prisma @prisma/client@7 @prisma/adapter-pg@7 pg
+pnpm add -D prisma@7
 ```
+
+Name the version of the `prisma` CLI. Without it, npm installs a pre-release of Prisma 8, which has no `prisma generate` and no `prisma migrate deploy`. Prisma 8 is not supported yet.
 
 ## 3. Wire `PrismaClient`
 
