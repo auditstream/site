@@ -36,23 +36,25 @@ Name the version of the `prisma` CLI. Without it, npm installs a pre-release of 
 
 ## 3. Wire `PrismaClient`
 
-Pass `auditstream()` to `comments` on `PrismaClient`, then wrap awaited writes in `audit.as()` (or bind per request with [Next.js](/docs/typescript/nextjs/) or [Hono & Express](/docs/typescript/http/)):
+Pass `auditstream()` to `comments` on `PrismaClient`, wrap the client with `wrapPrisma()`, then run awaited writes in `audit.as()` (or bind per request with [Next.js](/docs/typescript/nextjs/) or [Hono & Express](/docs/typescript/http/)):
 
 ```ts
 import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { audit } from "@auditstream/node";
-import { auditstream } from "@auditstream/prisma";
+import { auditstream, wrapPrisma } from "@auditstream/prisma";
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
 });
 
-const db = new PrismaClient({
-  adapter: new PrismaPg(pool),
-  comments: [auditstream()],
-});
+const db = wrapPrisma(
+  new PrismaClient({
+    adapter: new PrismaPg(pool),
+    comments: [auditstream()],
+  }),
+);
 
 await audit.as(
   {
@@ -69,6 +71,8 @@ await audit.as(
   },
 );
 ```
+
+> **Why `wrapPrisma()`?** Prisma sends the queries of concurrent transactions that arrive in the same tick together, in the async context of the first one. Before `@auditstream/prisma` 0.7.0 a transaction could be recorded with the actor of another request. Since 0.7.0 the plugin throws inside an `audit.as()` scope if the client is not wrapped. The wrapper returns the same client and also covers clients made with `$extends()`.
 
 > **Prepared statement rule:** Never set `statementNameGenerator` on `PrismaPg` when using SQL comments — per-actor comments would allocate a distinct named prepared statement per actor.
 

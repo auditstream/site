@@ -8,7 +8,7 @@ eyebrow: GET STARTED · QUICKSTART
 
 <div class="docs-meta-pills" aria-label="Current releases">
   <span class="docs-meta-pill"><strong>CLI</strong> v0.2.4</span>
-  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.6.0</span>
+  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.0</span>
 </div>
 
 ## 1. Install the CLI
@@ -154,29 +154,31 @@ Without it nothing is lost: later events are stored in the `DEFAULT` partition a
 
 ## 2. Wire an adapter
 
-Install `@auditstream/node` v0.6.0 with your ORM and PostgreSQL driver adapter:
+Install `@auditstream/node` v0.7.0 with your ORM and PostgreSQL driver adapter:
 
 ```bash
 pnpm add @auditstream/node @auditstream/prisma @prisma/client@7 @prisma/adapter-pg@7 pg
 pnpm add -D prisma@7
 ```
 
-Attach `auditstream()` to `PrismaClient` and wrap awaited queries in `audit.as(actor, fn)`:
+Attach `auditstream()` to `PrismaClient`, wrap the client with `wrapPrisma()`, and run awaited queries in `audit.as(actor, fn)`:
 
 ```ts
 import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
 import { audit } from "@auditstream/node";
-import { auditstream } from "@auditstream/prisma";
+import { auditstream, wrapPrisma } from "@auditstream/prisma";
 
 const pool = new pg.Pool({
   connectionString: process.env.DATABASE_URL,
 });
-const db = new PrismaClient({
-  adapter: new PrismaPg(pool),
-  comments: [auditstream()],
-});
+const db = wrapPrisma(
+  new PrismaClient({
+    adapter: new PrismaPg(pool),
+    comments: [auditstream()],
+  }),
+);
 
 await audit.as(
   { type: "user", id: "usr_42", tenant: "org_acme" },
@@ -213,7 +215,7 @@ auditstream export \
 | :--- | :--- | :--- |
 | **PostgreSQL** | **15–19 (Supported)** | Verified on 15.20, 16.15, 17.12, 18.7, and 19.0 (PostgreSQL 14 EOL 2026-11-12) |
 | **MySQL** | Evaluating | Not supported yet — PostgreSQL 15–19 is the only engine |
-| **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.6.0`) |
+| **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.7.0`) |
 | **Prisma** | **7.1+ (`7.x`)** | Official SQL comments plugin; Prisma 6 unsupported |
 | **Drizzle** | **0.45 and 1.x** | `auditComment()` on 1.x; `/pg`, `/postgres-js`, `/neon-http` on 0.45 & 1.x |
 | **Python SDK** | Planned | No native SDK yet — attribute writes via `psycopg` today ([Python](/docs/python/)) |
