@@ -1,12 +1,12 @@
 ---
 title: TypeScript
-description: ESM-only packages (v0.5.0) for Node.js, Prisma 7, Drizzle, Next.js 16, Hono, and Express — built around AsyncLocalStorage.run() with zero capture logic in JavaScript.
+description: ESM-only packages (v0.6.0) for Node.js, Prisma 7, Drizzle, Next.js 16, Hono, and Express — built around AsyncLocalStorage.run() with zero capture logic in JavaScript.
 section: SDKs & Languages
 order: 3
 eyebrow: SDKS & LANGUAGES · TYPESCRIPT
 ---
 
-[`auditstream-js`](https://github.com/auditstream/auditstream-js) ships three ESM-only packages (v0.5.0): `@auditstream/node` manages actor scope while ORM and HTTP adapters forward it to PostgreSQL.
+[`auditstream-js`](https://github.com/auditstream/auditstream-js) ships three ESM-only packages (v0.6.0): `@auditstream/node` manages actor scope while ORM and HTTP adapters forward it to PostgreSQL.
 
 > **Triggers live in PostgreSQL:** Adapters never create audit tables or triggers. Apply migrations first with the CLI ([Getting Started](/docs/getting-started/)).
 
@@ -26,7 +26,7 @@ eyebrow: SDKS & LANGUAGES · TYPESCRIPT
   <a class="docs-card" href="/docs/typescript/nextjs/">
     <div class="docs-card-tag">Framework</div>
     <div class="docs-card-title">Next.js</div>
-    <div class="docs-card-desc">Bind verified sessions in Next.js 16 Route Handlers and Server Actions with withAudit and auditAction.</div>
+    <div class="docs-card-desc">Bind verified sessions in Next.js 16 Route Handlers and Server Actions with createWithAudit and createAuditAction.</div>
   </a>
   <a class="docs-card" href="/docs/typescript/http/">
     <div class="docs-card-tag">Framework</div>
@@ -40,7 +40,7 @@ eyebrow: SDKS & LANGUAGES · TYPESCRIPT
   </a>
 </div>
 
-## Packages (v0.5.0)
+## Packages (v0.6.0)
 
 ```bash
 # Core runtime + HTTP/Next.js middlewares
@@ -51,9 +51,9 @@ pnpm add @auditstream/prisma   # Prisma 7.1+
 pnpm add @auditstream/drizzle  # Drizzle 0.45 or 1.x
 ```
 
-| Package (v0.5.0) | Responsibility | Peer dependencies |
+| Package (v0.6.0) | Responsibility | Peer dependencies |
 | :--- | :--- | :--- |
-| `@auditstream/node` | `AsyncLocalStorage` (`run()`), `audit.as()`, `audit.log()`, `audit.history()`, `audit.query()`, codec, `/express`, `/hono`, `/next` | `express`, `hono`, `next` (optional) |
+| `@auditstream/node` | `AsyncLocalStorage` (`run()`), `audit.as()`, `audit.log()`, `audit.history()`, `audit.query()`, `safeRequestId()`, codec, `/express`, `/hono`, `/next` | `express`, `hono`, `next` (optional) |
 | `@auditstream/prisma` | `auditstream()` SQL comments plugin (Prisma 7.1+) and `auditTransaction()` `set_config` fallback | `@prisma/client` `>=7.1.0 <8`, `@auditstream/node` |
 | `@auditstream/drizzle` | Drizzle 1.x `auditComment()` plus `/pg` (`wrapPgPool`), `/postgres-js` (`wrapPostgresJs`), and `/neon-http` (`wrapNeonHttp`) | `drizzle-orm` `^0.45.2` or `1.x`, `@auditstream/node` |
 
