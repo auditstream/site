@@ -20,7 +20,7 @@ Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** conne
 | **AWS RDS Proxy** | Trailing SQL comment | **Not tested.** [AWS documents](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) that `set_config(..., true)` pins the session and names no rule about comments for PostgreSQL. A statement over 16 KB pins it in any case. |
 | **Prisma Accelerate** | `auditTransaction()` (`set_config`) | **Not tested.** [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, not whether comments reach the database. [Retires on December 1, 2026](https://www.prisma.io/docs/accelerate) for databases outside Prisma Postgres. |
 
-> **Engines not supported:** **MySQL** is under evaluation (not supported yet); **Aurora DSQL** lacks triggers; **CockroachDB** triggers and `current_query()` behavior remain unverified.
+> **Engines not supported:** **MySQL** is [demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated); **Aurora DSQL** lacks triggers; **CockroachDB** triggers and `current_query()` behavior remain unverified.
 
 ## Tamper resistance
 
@@ -57,11 +57,11 @@ Every release runs static analysis, memory-safety enforcement, and provenance ch
 
 | Check | Result | Verification |
 | :--- | :--- | :--- |
-| **SonarCloud (Engine)** | 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **83.7%** line coverage | [Engine report](https://sonarcloud.io/project/overview?id=auditstream_auditstream) |
-| **SonarCloud (JS SDK)** | 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **89.3%** line coverage | [JS SDK report](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
-| **CodeQL (Rust & TS)** | Passing on `main` across engine and adapter repositories | [Engine](https://github.com/auditstream/auditstream/security/code-scanning) · [JS&nbsp;SDK](https://github.com/auditstream/auditstream-js/security/code-scanning) |
-| **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/main/Cargo.toml#L41-L42) |
-| **OpenSSF Scorecard** | **7.2 / 10** automated supply-chain score (`auditstream-js`) | [Scorecard](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
+| **SonarCloud (Engine)** | On 2026-12-01: 0 bugs · 0 vulnerabilities · 4 smells (A/A/A), **95.3%** line coverage | [Engine report](https://sonarcloud.io/project/overview?id=auditstream_auditstream) |
+| **SonarCloud (JS SDK)** | On 2026-12-01: 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **97.5%** line coverage | [JS SDK report](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
+| **CodeQL (Rust & TS)** | Passing on `main` across engine and adapter repositories | [Engine](https://github.com/auditstream/auditstream/actions/workflows/github-code-scanning/codeql) · [JS&nbsp;SDK](https://github.com/auditstream/auditstream-js/actions/workflows/github-code-scanning/codeql) |
+| **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/auditstream-v0.2.4/Cargo.toml#L44-L45) |
+| **OpenSSF Scorecard** | On 2026-12-01: engine **6.1 / 10**, JS SDK **7.4 / 10** | [Engine](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream) · [JS&nbsp;SDK](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
 | **Provenance & Docker** | SLSA Build Attestations, multi-arch (`amd64`/`arm64`) `distroless/static-debian12:nonroot` pinned by SHA-256 (`USER nonroot:nonroot`), npm Sigstore provenance | [Attestations](https://github.com/auditstream/auditstream/attestations) |
 
 > **Vulnerability disclosure:** Report security issues privately via [SECURITY.md](https://github.com/auditstream/auditstream/security/policy) (`security@auditstream.dev`, 3-business-day acknowledgment target).

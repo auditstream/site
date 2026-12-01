@@ -1,0 +1,11 @@
+# A separate project, so that the site build does not install it.
+packages: []
+allowBuilds:
+  "@prisma/engines": false
+  auditstream: true
+  esbuild: true
+  prisma: false
+  sharp: false
+minimumReleaseAgeExclude:
+  - "@auditstream/*"
+  - auditstream

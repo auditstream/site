@@ -94,7 +94,7 @@ const neonDb = drizzleNeon({
 
 ### Drizzle 1.x native `.comment()` helper
 
-On Drizzle `1.x`, use `auditComment()` directly on query builders when you do not need a driver wrapper:
+On Drizzle `1.x` (`drizzle-orm@rc` until 1.0 is released), use `auditComment()` directly on query builders when you do not need a driver wrapper:
 
 ```ts
 import { eq } from "drizzle-orm";
