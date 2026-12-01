@@ -1,5 +1,5 @@
-// Writes every TypeScript snippet of the site to .out/, next to the modules of fixtures/ that the
-// snippets import. A snippet whose first line is a path comment gets that path. The others are named
+// Writes every TypeScript and Python snippet of the site to .out/. The TypeScript goes next to the modules of fixtures/
+// that the snippets import. A snippet whose first line is a path comment gets that path. The others are named
 // after their page and their position in it, such as typescript-prisma-1.ts. The code that checks/ has
 // for a snippet is added to its end.
 import { cpSync, existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -34,6 +34,18 @@ for (const tab of ["prisma", "drizzle"]) {
   const code = new RegExp(`const ${tab}Raw = \`([^\`]*)\`;`).exec(home);
   if (!code) throw new Error(`src/pages/index.astro has no ${tab} snippet`);
   write(`home-${tab}`, code[1]);
+  count += 1;
+}
+
+// Each Python snippet follows the ones before it, and takes `conn` and `DATABASE_URL` from here.
+let python = 'import os\nimport psycopg\n\nDATABASE_URL = os.environ["DATABASE_URL"]\n';
+const blocks = readFileSync(join(src, "content/docs/python.md"), "utf8").matchAll(/^```python\n([\s\S]*?)^```$/gm);
+for (const [index, [, code]] of [...blocks].entries()) {
+  python += `
+conn = psycopg.connect(DATABASE_URL, autocommit=True)
+conn.execute("UPDATE public.invoice SET status = 'draft'")
+${code}`;
+  writeFileSync(join(out, `python-${index + 1}.py`), python);
   count += 1;
 }
 console.log(`${count} snippets`);

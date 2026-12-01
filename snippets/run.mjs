@@ -8,13 +8,14 @@ import pg from "pg";
 
 const bin = join(import.meta.dirname, "node_modules/.bin");
 const agent = "ai_agent:billing-agent";
-// Snippet, and the actor of the last change that it makes. Without an actor, it has to run only.
+// Snippet, and the actor of the last event that it makes: an UPDATE to "paid", or the named event.
+// Without an actor, it has to run only.
 const snippets = {
   "home-prisma": agent,
   "home-drizzle": agent,
   "getting-started-1": "user:usr_42",
   "typescript-1": agent,
-  "typescript-2": null,
+  "typescript-2": ["", "invoice.exported"],
   "typescript-3": null,
   "typescript-prisma-1": agent,
   "typescript-prisma-2": "user:usr_42",
@@ -25,6 +26,9 @@ const snippets = {
   "app/api/invoices/route": "user:usr_next",
   "app/actions": "user:usr_action",
   "app/api/activity/route": "user:usr_feed",
+  "python-1": agent,
+  "python-2": "user:usr_42",
+  "python-3": [agent, "invoice.exported"],
 };
 // These need a service that CI does not have, or export what the snippets above use.
 const notRun = ["typescript-drizzle-2", "lib/activity", "lib/audit"];
@@ -36,9 +40,9 @@ const run = (command, args, options = {}) => {
 };
 
 const fixtures = new Set(globSync("**/*.ts", { cwd: join(import.meta.dirname, "fixtures") }));
-const written = globSync("**/*.ts", { cwd: join(import.meta.dirname, ".out") })
+const written = globSync("**/*.{ts,py}", { cwd: join(import.meta.dirname, ".out") })
   .filter((file) => !fixtures.has(file) && !file.startsWith("generated/"))
-  .map((file) => file.slice(0, -".ts".length));
+  .map((file) => file.replace(/\.(ts|py)$/, ""));
 const known = new Set([...Object.keys(snippets), ...notRun]);
 const unknown = written.filter((name) => !known.has(name));
 const missing = [...known].filter((name) => !written.includes(name));
@@ -58,16 +62,19 @@ try {
   for (const file of globSync("migrations/*.sql", { cwd: work }).sort()) {
     await client.query(readFileSync(join(work, file), "utf8"));
   }
-  for (const [name, actor] of Object.entries(snippets)) {
+  for (const [name, expected] of Object.entries(snippets)) {
     await client.query("UPDATE public.invoice SET status = 'draft'");
-    run(join(bin, "tsx"), [".out/runner.ts", `${name}.ts`], { cwd: import.meta.dirname });
-    if (actor !== null) {
+    if (name.startsWith("python")) run(process.env.PYTHON ?? "python3", [`.out/${name}.py`], { cwd: import.meta.dirname });
+    else run(join(bin, "tsx"), [".out/runner.ts", `${name}.ts`], { cwd: import.meta.dirname });
+    if (expected !== null) {
+      const [actor, op] = [expected, "UPDATE"].flat();
       const { rows } = await client.query(
-        `SELECT concat_ws(':', actor->>'type', actor->>'id') AS actor, after->>'status' AS status
-         FROM auditstream.changes WHERE table_name = 'invoice' ORDER BY xact_id DESC, id DESC LIMIT 1`,
+        `SELECT concat_ws(':', actor->>'type', actor->>'id') AS actor, op, after->>'status' AS status
+         FROM auditstream.changes ORDER BY xact_id DESC, id DESC LIMIT 1`,
       );
-      if (rows[0]?.actor !== actor || rows[0].status !== "paid") {
-        throw new Error(`${name}: expected a change of ${actor}, found ${JSON.stringify(rows[0])}`);
+      const [row] = rows;
+      if (row?.actor !== actor || row.op !== op || (op === "UPDATE" && row.status !== "paid")) {
+        throw new Error(`${name}: expected ${op} by "${actor}", found ${JSON.stringify(row)}`);
       }
     }
     console.log(`ok: ${name}`);

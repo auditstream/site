@@ -25,7 +25,7 @@ pnpm build     # static build + Pagefind search index in dist/
 pnpm preview   # preview dist/ locally (including live Pagefind search)
 ```
 
-CI runs what the pages show. `snippets/` compiles and runs the TypeScript with the published SDK, `scripts/run-quickstart.mjs` runs each tab of the home page, and `scripts/run-demo.mjs` runs the local demo of Getting Started. A new TypeScript snippet needs a line in `snippets/run.mjs`.
+CI runs what the pages show. `snippets/` compiles and runs the TypeScript with the published SDK and runs the Python, `scripts/run-quickstart.mjs` runs each tab of the home page, and `scripts/run-demo.mjs` runs the local demo of Getting Started and the plain SQL page. A new TypeScript or Python snippet needs a line in `snippets/run.mjs`.
 
 After a release, update the versions in the pages and in `snippets/package.json`. `pnpm check` lists them.
 
