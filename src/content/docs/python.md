@@ -12,7 +12,7 @@ eyebrow: SDKS & LANGUAGES · PYTHON
 
 ## Planned Python SDK
 
-The planned SDK mirrors the [TypeScript SDK](/docs/typescript/) thin-adapter design: zero capture logic in Python, `contextvars.ContextVar` isolation, and automatic SQL comment tagging.
+Tracked under [`auditstream#285`](https://github.com/auditstream/auditstream/issues/285). The planned SDK mirrors the [TypeScript SDK](/docs/typescript/) thin-adapter design: zero capture logic in Python, `contextvars.ContextVar` isolation, and automatic SQL comment tagging.
 
 - **Core (`auditstream`):** `with audit.as_(actor):` / `async with` scope manager, `audit.delegate()`, plus `audit.log()`, `audit.history()`, and `audit.query()`.
 - **SQLAlchemy, `psycopg` 3 &amp; `asyncpg`:** Trailing SQL comment tagging by default (pooler-safe across PgBouncer, Neon, and Supavisor), plus Alembic and Django migration support in the CLI.
