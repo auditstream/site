@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro sync && tsc --noEmit && node scripts/check-facts.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.4.0",

@@ -5,7 +5,7 @@ import AuditPulseVisual from "../components/AuditPulseVisual.astro";
 import { highlightCode } from "../lib/highlight";
 import "../styles/landing.css";
 
-const prismaRaw = `import { PrismaClient } from "@prisma/client";
+const prismaRaw = `import { PrismaClient } from "./generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { audit } from "@auditstream/node";
 import { auditstream, wrapPrisma } from "@auditstream/prisma";

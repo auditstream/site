@@ -32,9 +32,121 @@ jobs:
           node-version: "26"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Sync Astro types and typecheck
-        run: |
-          pnpm exec astro sync
-          pnpm exec tsc --noEmit
+      - name: Check the types, the versions that the pages name and security.txt
+        run: pnpm check
       - name: Build site and Pagefind search index
         run: pnpm build
+
+  # Compiles and runs the TypeScript of the pages with the published SDK, and runs the Python.
+  snippets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -h localhost" --health-interval 2s --health-retries 20
+    defaults:
+      run:
+        working-directory: snippets
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: pnpm
+          cache-dependency-path: snippets/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      - run: python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]==3.3.9'
+      - run: pnpm run run-all
+        env:
+          PYTHON: .venv/bin/python
+
+  # Runs each tab of the home page as shown.
+  quickstart:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        tab: [brew, shell, npm, docker]
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -h localhost" --health-interval 2s --health-retries 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec astro build
+      - name: Put Homebrew in PATH
+        if: matrix.tab == 'brew'
+        run: echo /home/linuxbrew/.linuxbrew/bin >> "$GITHUB_PATH"
+      - run: node scripts/run-quickstart.mjs "$TAB"
+        env:
+          TAB: ${{ matrix.tab }}
+
+  # Runs the local demo of Getting Started and the plain SQL page with the CLI of the action that the CLI page shows.
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the action and the version of the CLI page
+        id: page
+        run: |
+          page=src/content/docs/cli.md
+          ref=$(grep -oP 'uses: auditstream/auditstream/actions/setup@\K\S+' "$page")
+          version=$(grep -oP '^    version: "\K[^"]+' "$page")
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: auditstream/auditstream
+          ref: ${{ steps.page.outputs.ref }}
+          path: engine
+          persist-credentials: false
+      # The rule takes ./ for this repository, but the directory holds auditstream/auditstream.
+      - uses: ./engine/actions/setup # zizmor: ignore[self-repository]
+        with:
+          version: ${{ steps.page.outputs.version }}
+      - run: node scripts/run-demo.mjs demo
+      - name: Verify PostgreSQL audit trail health
+        working-directory: demo # has auditstream.toml
+        env:
+          AUDITSTREAM_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+        run: auditstream verify --format json

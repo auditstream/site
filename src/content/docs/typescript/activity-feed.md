@@ -23,6 +23,7 @@ Instead, expose an Activity Feed through a small **Backend-for-Frontend (BFF)** 
 Create a server-only module (for example `src/lib/activity.ts`) that calls `audit.query()` with keyset pagination (zero `COUNT(*)`) and maps each row into a minimal client DTO:
 
 ```ts
+// lib/activity.ts
 import {
   type Actor,
   type AuditQuery,
@@ -151,6 +152,7 @@ function toActivityFeedItem(
 Validate client filters, enforce authentication, derive `tenant` from the verified session, and return `Cache-Control: no-store`:
 
 ```ts
+// app/api/activity/route.ts
 import { AuditstreamError } from "@auditstream/node";
 import { NextResponse } from "next/server";
 import { queryActivityFeed } from "@/lib/activity";

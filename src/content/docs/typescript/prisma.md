@@ -36,12 +36,12 @@ Name the version of the `prisma` CLI. Without it, npm installs a pre-release of 
 
 ## 3. Wire `PrismaClient`
 
-Pass `auditstream()` to `comments` on `PrismaClient`, wrap the client with `wrapPrisma()`, then run awaited writes in `audit.as()` (or bind per request with [Next.js](/docs/typescript/nextjs/) or [Hono & Express](/docs/typescript/http/)):
+Pass `auditstream()` to `comments` on `PrismaClient`, wrap the client with `wrapPrisma()`, then run awaited writes in `audit.as()` (or bind per request with [Next.js](/docs/typescript/nextjs/) or [Hono & Express](/docs/typescript/http/)). Import `PrismaClient` from the `output` directory of your Prisma generator:
 
 ```ts
 import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "./generated/prisma/client";
 import { audit } from "@auditstream/node";
 import { auditstream, wrapPrisma } from "@auditstream/prisma";
 

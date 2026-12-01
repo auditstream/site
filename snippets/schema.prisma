@@ -1,0 +1,15 @@
+// The generator of `prisma init`.
+generator client {
+  provider = "prisma-client"
+  output   = "./.out/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model invoice {
+  id     String  @id
+  status String
+  total  Decimal @default(0)
+}
