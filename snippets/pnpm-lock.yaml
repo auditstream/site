@@ -64,8 +64,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1
       auditstream:
-        specifier: 0.2.4
-        version: 0.2.4
+        specifier: 0.2.5
+        version: 0.2.5
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@26.6.11)(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
@@ -761,8 +761,8 @@ packages:
   ajv@8.20.0:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
 
-  auditstream@0.2.4:
-    resolution: {integrity: sha512-MGfuUByu0vORQMbsNnTCnq0V6sQv6NXlBn1Cr99vHZcTYBF6UDqFb8l3Y3V7iN7FdAH9x97OHmmlsKNKtuObPA==}
+  auditstream@0.2.5:
+    resolution: {integrity: sha512-wfQLvxxH7+fb9mu1mcACaQ6Q5kvSRzlzKoBDMwGac1E5lAgl0I/vfDRIeIutF+pwD4UMDLV2kysP15AvcGfrNw==}
     engines: {node: '>=14.18', npm: '>=6'}
     hasBin: true
 
@@ -2246,7 +2246,7 @@ snapshots:
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
 
-  auditstream@0.2.4:
+  auditstream@0.2.5:
     dependencies:
       detect-libc: 2.1.2
 

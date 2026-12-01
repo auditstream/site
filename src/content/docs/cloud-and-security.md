@@ -60,7 +60,7 @@ Every release runs static analysis, memory-safety enforcement, and provenance ch
 | **SonarCloud (Engine)** | On 2026-12-01: 0 bugs · 0 vulnerabilities · 4 smells (A/A/A), **95.3%** line coverage | [Engine report](https://sonarcloud.io/project/overview?id=auditstream_auditstream) |
 | **SonarCloud (JS SDK)** | On 2026-12-01: 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **97.5%** line coverage | [JS SDK report](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
 | **CodeQL (Rust & TS)** | Passing on `main` across engine and adapter repositories | [Engine](https://github.com/auditstream/auditstream/actions/workflows/github-code-scanning/codeql) · [JS&nbsp;SDK](https://github.com/auditstream/auditstream-js/actions/workflows/github-code-scanning/codeql) |
-| **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/auditstream-v0.2.4/Cargo.toml#L44-L45) |
+| **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/auditstream-v0.2.5/Cargo.toml#L44-L45) |
 | **OpenSSF Scorecard** | On 2026-12-01: engine **6.1 / 10**, JS SDK **7.4 / 10** | [Engine](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream) · [JS&nbsp;SDK](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
 | **Provenance & Docker** | SLSA Build Attestations, multi-arch (`amd64`/`arm64`) `distroless/static-debian12:nonroot` pinned by SHA-256 (`USER nonroot:nonroot`), npm Sigstore provenance | [Attestations](https://github.com/auditstream/auditstream/attestations) |
 
