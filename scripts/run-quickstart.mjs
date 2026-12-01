@@ -20,19 +20,33 @@ const psql = (sql) => {
 };
 psql("CREATE TABLE public.invoice (id int PRIMARY KEY, status text); INSERT INTO public.invoice VALUES (1, 'draft')");
 
-const work = mkdtempSync(join(tmpdir(), "quickstart-"));
-try {
-  console.log(commands);
-  // A reader opens a new terminal after the installer; `hash -r` and the profile files do the same.
-  const script = `set -eo pipefail\n${commands.replace(/\| sh$/m, '| sh\n[ ! -f "$HOME/.cargo/env" ] || . "$HOME/.cargo/env"')}`;
-  const { status, stdout } = spawnSync("bash", ["-c", script], { cwd: work, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-  console.log(stdout);
-  if (status !== 0) throw new Error(`the commands failed (${status})`);
-  const events = stdout.split("\n").filter((line) => line.startsWith("{")).map((line) => JSON.parse(line));
-  if (!events.some((event) => event.op === "UPDATE" && event.after?.status === "paid")) {
-    throw new Error("export printed no event of the update");
+const run = () => {
+  const work = mkdtempSync(join(tmpdir(), "quickstart-"));
+  try {
+    // A reader opens a new terminal after the installer; `hash -r` and the profile files do the same.
+    const script = `set -eo pipefail\n${commands.replace(/\| sh$/m, '| sh\n[ ! -f "$HOME/.cargo/env" ] || . "$HOME/.cargo/env"')}`;
+    const { status, stdout } = spawnSync("bash", ["-c", script], { cwd: work, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+    console.log(stdout);
+    if (status !== 0) throw new Error(`the commands failed (${status})`);
+    const events = stdout.split("\n").filter((line) => line.startsWith("{")).map((line) => JSON.parse(line));
+    if (!events.some((event) => event.op === "UPDATE" && event.after?.status === "paid")) {
+      throw new Error("export printed no event of the update");
+    }
+    console.log(`ok: ${tab} (${events.length} event)`);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
   }
-  console.log(`ok: ${tab} (${events.length} event)`);
-} finally {
-  rmSync(work, { recursive: true, force: true });
+};
+
+console.log(commands);
+// Downloads of GitHub releases fail now and then (HTTP 618), so a failed run is tried again.
+for (let attempt = 1; ; attempt += 1) {
+  try {
+    run();
+    break;
+  } catch (error) {
+    if (attempt === 3) throw error;
+    console.error(`${error.message}; trying again`);
+    psql("DROP SCHEMA IF EXISTS auditstream CASCADE; UPDATE public.invoice SET status = 'draft'");
+  }
 }

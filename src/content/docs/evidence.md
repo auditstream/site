@@ -153,8 +153,8 @@ Node v26.13.1 timings for `@auditstream/node` (`WeakMap` scope caching per immut
 
 - **Bulk single-statement UPDATE (~15k rows/s):** Updating 10,000 rows in one statement runs row-by-row (665 ms, +64.5 µs/row) vs statement-level INSERT/DELETE (211k–213k/s, +3.7–4.0 µs/row), because transition tables cannot safely correlate changed PKs.
 - **What limits your writes:** Capture costs CPU. It takes up to 73% of single-row UPDATE throughput when the CPU is the limit (0.2.0, 4 clients; −67% to −82% in the 0.1.0 runs above) and about 7% when commits wait for the disk.
-- **Aurora DSQL:** Unsupported; triggers are not available.
-- **CockroachDB:** Unsupported; triggers are in preview and `current_query()` is unverified.
+- **Aurora DSQL:** Unsupported; it [has no triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-unsupported-features.html).
+- **CockroachDB:** Unsupported and not tested; it [has no `TRUNCATE` triggers](https://www.cockroachlabs.com/docs/stable/triggers#known-limitations).
 - **Prisma Accelerate:** Not tested; use `auditTransaction()` (`set_config`), which does not depend on SQL comments.
 - **AWS RDS Proxy:** Not tested. [AWS documents](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) that `set_config(..., true)` pins the session and names no rule about comments for PostgreSQL.
 

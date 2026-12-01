@@ -11,16 +11,16 @@ Auditstream is an open-source database audit trail engine written in Rust. Its C
 
 ## Before you start
 
-> **Requirements:** PostgreSQL 15–19 (the only supported database) · ESM-only SDK · Node.js 22.12+, Bun, Deno, or Cloudflare Workers (`nodejs_als` flag or compatibility date `>= 2026-08-04`).
+> **Requirements:** PostgreSQL 15–19 (the only supported database) · ESM-only SDK · Node.js 22.12+. The Hono middleware and the database adapters also run on Bun, Deno and Cloudflare Workers (`nodejs_als` flag or compatibility date `>= 2026-08-04`).
 
-1. **Generate and apply the capture migration.** Install the [`auditstream` CLI](/docs/getting-started/), run `auditstream init` for the tables you want to audit (use `--exclude` for secret columns such as `password_hash`), apply the generated migration in a **single transaction** on a direct (non-pooled) connection (for example Prisma Migrate, Drizzle Kit over `pg` or `postgres.js`, or `psql --single-transaction` — not autocommit HTTP runners such as Drizzle's Neon HTTP migrator), then run `auditstream verify`. `auditstream init` only writes migration files and `auditstream.toml`; nothing is captured until the migration is applied, and `auditstream verify` checks PostgreSQL triggers and schema health (not app-layer attribution).
+1. **Generate and apply the capture migration.** Install the [`auditstream` CLI](/docs/getting-started/), run `auditstream init` for the tables you want to audit (use `--exclude` for secret columns such as `password_hash`), apply the generated migration on a direct (non-pooled) connection with Prisma Migrate, Drizzle Kit over `pg` or `postgres.js`, or `psql` (the `sql` format has its own `BEGIN` and `COMMIT`), then run `auditstream verify`. `auditstream init` only writes migration files and `auditstream.toml`; nothing is captured until the migration is applied, and `auditstream verify` checks PostgreSQL triggers and schema health (not app-layer attribution). Do not use Drizzle's Neon HTTP migrator: it [runs each statement on its own](https://github.com/drizzle-team/drizzle-orm/blob/main/drizzle-orm/src/neon-http/migrator.ts), so a failure leaves part of the migration.
 2. **Install the SDK and your database adapter.**
 
 ```bash
 pnpm add @auditstream/node @auditstream/drizzle   # or @auditstream/prisma
 ```
 
-3. **Wire one database adapter.** Middleware only opens the actor scope; the adapter attaches it to each query. Configure [Drizzle](/docs/typescript/drizzle/) (`wrapPgPool` from `@auditstream/drizzle/pg`, `wrapPostgresJs` from `@auditstream/drizzle/postgres-js`, `wrapNeonHttp` from `@auditstream/drizzle/neon-http`, or Drizzle 1.x `auditComment()`), [Prisma 7.1+](/docs/typescript/prisma/) (`comments: [auditstream()]`), or `tagSql()` from `@auditstream/node` for [plain SQL drivers](/docs/plain-sql/). Without an adapter, audited writes are still captured, but with `actor = NULL`.
+3. **Wire one database adapter.** Middleware only opens the actor scope; the adapter attaches it to each query. Configure [Drizzle](/docs/typescript/drizzle/) (`wrapPgPool` from `@auditstream/drizzle/pg`, `wrapPostgresJs` from `@auditstream/drizzle/postgres-js`, `wrapNeonHttp` from `@auditstream/drizzle/neon-http`, or Drizzle 1.x `auditComment()`), [Prisma 7.1+](/docs/typescript/prisma/) (`wrapPrisma()` with `comments: [auditstream()]`), or `tagSql()` from `@auditstream/node` for [plain SQL drivers](/docs/plain-sql/). Without an adapter, audited writes are still captured, but with `actor = NULL`.
 4. **Register the middleware after authentication.** Mount `auditstream()` below your authentication middleware on the same routes (shown below) so every downstream write runs inside an isolated `AsyncLocalStorage.run()` scope.
 
 ## Hono

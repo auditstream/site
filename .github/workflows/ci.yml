@@ -150,3 +150,31 @@ jobs:
         env:
           AUDITSTREAM_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
         run: auditstream verify --format json
+
+  # Installs the CLI on macOS and Windows as Getting Started shows.
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, method: Shell }
+          - { os: macos-latest, method: Homebrew }
+          - { os: macos-latest, method: npm }
+          - { os: windows-latest, method: PowerShell }
+          - { os: windows-latest, method: npm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - run: node scripts/run-install.mjs "$METHOD"
+        shell: bash
+        env:
+          METHOD: ${{ matrix.method }}
