@@ -78,7 +78,7 @@ await audit.as(
 
 ## Prisma Accelerate fallback
 
-Prisma Accelerate bypasses client-side SQL comment plugins. Use `auditTransaction()` from `@auditstream/prisma` to inject the current actor via transaction-local `set_config('auditstream.actor', ..., true)`:
+[Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL under Prisma Accelerate, not whether comments reach the database, and Auditstream does not test it. Accelerate [retires on December 1, 2026](https://www.prisma.io/docs/accelerate) for databases outside Prisma Postgres. Use `auditTransaction()` from `@auditstream/prisma` to inject the current actor via transaction-local `set_config('auditstream.actor', ..., true)`:
 
 ```ts
 import { audit } from "@auditstream/node";
