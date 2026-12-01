@@ -1,47 +1,47 @@
 ---
 title: Benchmarks & Limits
-description: Live PostgreSQL 19.0 and PgBouncer 1.26 stress benchmarks, durable disk overhead, 500k-row CLI timings, Node 26 adapter micro-benchmarks, and honest limits.
+description: PostgreSQL 19.0 and PgBouncer 1.26 benchmarks of the released CLI, 500k-row CLI timings, Node 26 adapter micro-benchmarks, raw outputs, and honest limits.
 section: Reference
 order: 10
 eyebrow: REFERENCE · BENCHMARKS
 ---
 
-The capture cost was measured with 0.2.0; the other figures with 0.1.0 on 2026-11-24. All were measured on live PostgreSQL instances (`pgbench`, `cargo xtask bench`, `--release` CLI) with **0 failed transactions**, **100% row-count verification**, and **0 actor leaks**.
+The engine figures are of CLI 0.2.5 and the SDK figures of 0.7.1, both measured on 2026-12-01. Every table links to its raw output, and [the results](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.5) have the commands. Each engine run stops at the first failed transaction or missing history row.
 
 <div class="docs-kpis">
   <div class="docs-kpi">
-    <div class="docs-kpi-val">−7% to −73%</div>
-    <div class="docs-kpi-label">0.2.0 single-row UPDATE: disk-bound to CPU-bound</div>
+    <div class="docs-kpi-val">−71% to −83%</div>
+    <div class="docs-kpi-label">Single-row writes when the CPU is the limit</div>
   </div>
   <div class="docs-kpi">
-    <div class="docs-kpi-val">2.4M tx</div>
-    <div class="docs-kpi-label">PgBouncer 1.26 · 0&nbsp;failed · 0&nbsp;leaks</div>
+    <div class="docs-kpi-val">4.5M tx</div>
+    <div class="docs-kpi-label">PgBouncer 1.26 · 0&nbsp;failed · 0&nbsp;wrong actors</div>
   </div>
   <div class="docs-kpi">
-    <div class="docs-kpi-val">0.101 ms</div>
-    <div class="docs-kpi-label">500k-row hash lookup · 157k QPS</div>
+    <div class="docs-kpi-val">0.054 ms</div>
+    <div class="docs-kpi-label">Lookup in 500k events · 225k QPS</div>
   </div>
   <div class="docs-kpi">
-    <div class="docs-kpi-val">~15k/s</div>
-    <div class="docs-kpi-label">Honest bulk UPDATE cap (row-level)</div>
+    <div class="docs-kpi-val">25k rows/s</div>
+    <div class="docs-kpi-label">Bulk UPDATE, captured row by row</div>
   </div>
 </div>
 
-## High-stress benchmarks
+## Engine benchmarks
 
 <dl class="docs-spec-grid" aria-label="Benchmark environment">
   <div class="docs-spec-item">
     <dt>Host &amp; Run Date</dt>
     <dd>
-      <strong>AMD Ryzen 9 9950X3D · 2026-11-24</strong>
-      <span>8 vCPUs (Linux) · 32.7 GB RAM</span>
+      <strong>AMD Ryzen 9 9950X3D · 2026-12-01</strong>
+      <span>8 CPUs (Linux) · 31 GiB RAM · NVMe, btrfs on LUKS</span>
     </dd>
   </div>
   <div class="docs-spec-item">
     <dt>PostgreSQL 19.0</dt>
     <dd>
       <strong>Docker postgres:19</strong>
-      <span>shared_buffers=512MB · max_wal_size=4GB · synchronous_commit=on</span>
+      <span>shared_buffers=512MB · max_wal_size=4GB</span>
     </dd>
   </div>
   <div class="docs-spec-item">
@@ -54,105 +54,119 @@ The capture cost was measured with 0.2.0; the other figures with 0.1.0 on 2026-1
   <div class="docs-spec-item">
     <dt>Builds Tested</dt>
     <dd>
-      <strong>CLI v0.1.0 · TS SDK v0.2.0 · Spec v0.1.1</strong>
-      <span>auditstream (--release) · auditstream-js (Node v26.13.1)</span>
+      <strong>CLI v0.2.5 · TS SDK v0.7.1 · Spec v0.2.1</strong>
+      <span>published binary · Node v26.12.0</span>
     </dd>
   </div>
 </dl>
 
-### Capture cost (0.2.0)
+### Capture cost
 
-Capture runs inside the writing transaction, so its cost depends on what limits your writes. `cargo xtask bench` on 2026-11-29, PostgreSQL 19.0, medians of three 10 s samples ([raw output and commands](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.0)):
+Capture runs inside the writing transaction, so its cost depends on what limits your writes. With the CPU as the limit (`tmpfs`, `fsync=off`, 4 clients, median of three 10 s samples, [raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/memory-c4.md)):
 
-| Workload | Without capture | With capture | Throughput |
+| Workload | Without capture | With capture | Difference |
 | :--- | ---: | ---: | ---: |
-| Single-row UPDATE, CPU-bound (`tmpfs`, `fsync=off`, 4 clients) | 188,715 tps | **50,897 tps** | **−73%** |
-| Single-row UPDATE with `set_config`, CPU-bound | 188,715 tps | **32,369 tps** | **−83%** |
-| Single-row INSERT, CPU-bound | 200,873 tps | **57,265 tps** | **−71%** |
-| Single-row UPDATE, disk-bound (`fsync=on`, 16 clients) | 6,591 tps | **6,152 tps** | **−7%** |
-| 10k bulk INSERT | 10.5 ms/stmt | **52.8 ms/stmt** | +4.2 µs/row |
-| 10k bulk UPDATE | 17.1 ms/stmt | **256.5 ms/stmt** | +23.9 µs/row |
+| Single-row UPDATE, comment | 206,883 tps | **55,143 tps** | **−73%** (+13.3 µs/row) |
+| Single-row UPDATE, `set_config` | 206,883 tps | **35,379 tps** | **−83%** (+23.4 µs/row) |
+| Single-row INSERT, comment | 216,185 tps | **62,683 tps** | **−71%** (+11.3 µs/row) |
+| 10k bulk INSERT | 12.6 ms | **55.3 ms** | +4.3 µs/row |
+| 10k bulk UPDATE | 19.1 ms | **261.0 ms** | +24.2 µs/row |
 
-When commits wait for the disk, the wait hides most of the work. The other disk-bound runs vary more between samples than with and without capture, so this page gives no number for them. Earlier versions of this page led with +3.2%, from one disk-bound run of 0.1.0 whose output was not kept.
+When commits wait for the disk (`fsync=on`, 16 clients, [raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/durable-rows.txt)), the disk of this machine varies more than capture costs. Twelve pairs, with and without capture in turn:
 
-### CPU ceiling & bulk DML (0.1.0)
+| Statement | Without capture, median (range) | With capture, median (range) | Pairs, median (range) |
+| :--- | ---: | ---: | ---: |
+| Single-row UPDATE | 5,698 tps (2,616–7,518) | 6,236 tps (2,517–7,313) | −1.4% (−63% to +106%) |
+| Single-row INSERT | 6,483 tps (3,796–7,571) | 6,520 tps (1,890–7,324) | −3.5% (−72% to +86%) |
 
-In-memory `tmpfs` (`-M prepared`, 8–64 clients) isolates PL/pgSQL cost across 2-column and wide 15-column `invoice` tables with a 368-byte AI-agent actor:
+They show that the cost is smaller than the variation of the disk, not what it is. Earlier versions of this page gave +3.2% and −7% for such runs.
 
-| Single-row workload (`tmpfs`) | Clients | Throughput | TPS delta | +µs/row |
+### Actor size, wide tables & bulk statements
+
+`tmpfs`, `-M prepared`, median of three 10 s samples ([raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/workloads-memory.txt)):
+
+| Single-row UPDATE | Clients | Without capture | With capture | Throughput | +µs/row |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 2 columns, 29-byte actor | 32 | 311,762 tps | **78,527 tps** | −75% | +9.5 µs |
+| 2 columns, 29-byte actor | 64 | 296,759 tps | **71,670 tps** | −76% | +10.6 µs |
+| 2 columns, 368-byte AI agent | 32 | 309,623 tps | **65,010 tps** | −79% | +12.2 µs |
+| 2 columns, 368-byte AI agent | 64 | 296,103 tps | **59,938 tps** | −80% | +13.3 µs |
+| 15 columns, 29-byte actor | 16 | 271,587 tps | **65,477 tps** | −76% | +11.6 µs |
+| 15 columns, 368-byte AI agent | 16 | 270,453 tps | **56,278 tps** | −79% | +14.1 µs |
+| 15 columns, 368-byte AI agent | 32 | 297,829 tps | **57,415 tps** | −81% | +14.1 µs |
+| 15 columns, only excluded `password_hash` (no event) | 16 | 271,393 tps | **160,293 tps** | −41% | +2.6 µs |
+
+Statements of one client with the 368-byte AI agent:
+
+| Bulk statement (`tmpfs`) | Without capture | With capture | Captured | +µs/row |
 | :--- | ---: | ---: | ---: | ---: |
-| Narrow UPDATE, small comment (36 B) | 32 | **72,013 tps** | −67.5% | +9.4 µs |
-| Narrow UPDATE, small comment (36 B) | 64 | **64,346 tps** | −71.3% | +11.1 µs |
-| Narrow UPDATE, heavy AI agent (368 B) | 32 | **51,988 tps** | −76.6% | +14.7 µs |
-| Narrow UPDATE, heavy AI agent (368 B) | 64 | **45,953 tps** | −79.5% | +17.3 µs |
-| Wide 15-col `invoice` UPDATE, small comment | 16 | **52,872 tps** | −75.2% | +14.2 µs |
-| Wide 15-col `invoice` UPDATE, heavy AI agent | 16 | **39,245 tps** | −81.6% | +20.8 µs |
-| Wide 15-col `invoice` UPDATE, heavy AI agent | 32 | **39,739 tps** | −81.8% | +20.6 µs |
-| Wide 15-col `invoice`, excluded `password_hash` (0 rows) | 16 | **208,027 tps** | **−2.2%** | **+0.1 µs** |
-
-Bulk DML on `tmpfs` (1 client, 368 B AI agent):
-
-| Bulk DML (`tmpfs`) | Baseline | Captured | Throughput | +µs/row |
-| :--- | ---: | ---: | ---: | ---: |
-| **100k bulk INSERT** (statement-level) | 99.9 ms | **473.1 ms** | **211,372/s** | **+3.7 µs** |
-| **10k bulk DELETE** (statement-level) | 7.0 ms | **46.9 ms** | **213,220/s** | **+4.0 µs** |
-| **10k bulk UPDATE** (row-level) | 19.7 ms | **665.1 ms** | **15,035/s** | **+64.5 µs** |
-
-> **Zero validation overhead:** Direct `tmpfs` (`-c 8 -j 4`) runs with full enum, `onBehalfOf`, `tenant`, `context`, and CHECK validation showed **0 µs/row regression** (63.0k vs 60.0k tps UPDATE; 76.5k vs 72.5k tps INSERT; 53.2 vs 53.1 ms 10k INSERT).
+| **INSERT of 100,000 rows** (statement-level) | 66.7 ms | **414.0 ms** | **241,561/s** | +3.5 µs |
+| **DELETE of 10,000 rows** (statement-level) | 1.6 ms | **38.2 ms** | **262,033/s** | +3.7 µs |
+| **UPDATE of 10,000 rows** (row-level) | 13.4 ms | **407.1 ms** | **24,564/s** | +39.4 µs |
+| **UPDATE of 100,000 rows** (row-level) | 134.9 ms | **3,988 ms** | **25,074/s** | +38.5 µs |
+| **UPDATE of 100,000 rows**, actor in `set_config` | 135.2 ms | **1,978 ms** | **50,561/s** | +18.4 µs |
 
 ### PgBouncer 1.26
 
-Transaction mode with 64 clients on 8 server connections (8× oversubscribed): **2,407,659 captured tx**, **0 failed**, **0 missing**, **0 actor leaks**.
+Transaction mode with 64 clients on 8 server connections (8× oversubscribed), 15 s per run on `tmpfs` ([raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/pgbouncer-64-clients.txt)): **4,007,327 captured tx**, **0 failed**, **0 without their event**.
 
 | Protocol | Comment | `set_config` | Speedup | Captured (0 failed) |
 | :--- | ---: | ---: | ---: | ---: |
-| `simple` | **53,452.4 tps** | 22,526.6 tps | **2.37×** | 756,962 tx |
-| `extended` | **49,957.2 tps** | 22,637.9 tps | **2.21×** | 722,863 tx |
-| `prepared` | **42,457.4 tps** | 23,391.1 tps | **1.82×** | 655,781 tx |
+| `simple` | **59,816.7 tps** | 26,490.9 tps | **2.26×** | 1,291,370 tx |
+| `extended` | **56,066.2 tps** | 24,249.5 tps | **2.31×** | 1,201,572 tx |
+| `prepared` | **70,779.9 tps** | 30,442.5 tps | **2.33×** | 1,514,385 tx |
 
-> **Mixed leak test (`extended`):** **272,053 interleaved tx** (136,051 `set_config` + 136,002 actor-less), **0 leaks**, **0 failed** (**2,407,659 tx** total). Comments sustain **1.8×–2.4× higher throughput** because auto-commit avoids holding a pool slot across `BEGIN … COMMIT`.
+> **Mixed leak test (`extended`):** **499,749 interleaved tx** (249,840 `set_config` + 249,909 without an actor), **0 wrong actors**, **0 failed** (**4,507,076 tx** in total). Comments run more transactions because a single statement needs no `BEGIN … COMMIT` that holds a server connection.
 
 ### 500k-row CLI scale
 
-Measured with the `--release` CLI against 500,000 rows (348 MB across 3 monthly partitions):
+The published CLI on 500,000 events (328 MB in 3 monthly partitions, `fsync=on`, [raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/scale-500k.txt)):
 
 | Operation | Result | Notes |
 | :--- | ---: | :--- |
-| `export` JSONL (`--batch-size 5000`) | **29,316/s** | 19.0 MB/s, 17.06 s, 323.2 MB output, 30-digit `numeric` passthrough |
-| `export` JSONL + streaming redaction | **28,774/s** | 17.1 MB/s, 17.38 s; `mask` + `remove` rules add only **1.8%** overhead |
-| `export` CSV (`--batch-size 5000`) | **29,062/s** | 15.7 MB/s, 17.20 s, 269.5 MB RFC 4180 CRLF output |
-| Single `record_id` SQL lookup | **0.101 ms** | `EXPLAIN (ANALYZE, BUFFERS)`: 22 shared buffer hits via partial HASH index |
-| Concurrent `record_id` lookups (16c) | **157,459 QPS** | `pgbench -c 16 -j 8`: 0.102 ms avg, 1,258,163 queries in 8 s, 0 failures |
-| `history --record-id` (40 CLI runs) | **36.4 ms** p50 | 48.8 ms p95, 50.1 ms p99; full process spawn + PostgreSQL connect + `--format json` |
-| `verify` / `status` (`--format json`) | **12.6 / 9.8 ms** | Full trigger, function, and partition catalog audit |
+| `export` JSONL (`--batch-size 5000`) | **223,132/s** | 143.4 MB/s, 2.24 s, 321.4 MB, 30-digit `numeric` values kept |
+| `export` JSONL, one masked and one removed column | **185,670/s** | 107.9 MB/s, 2.69 s |
+| `export` CSV (`--batch-size 5000`) | **204,485/s** | 108.2 MB/s, 2.45 s, 264.4 MB |
+| Single `record_id` SQL lookup | **0.054 ms** | `EXPLAIN (ANALYZE, BUFFERS)`: 7 shared buffer hits through the partial hash index |
+| Concurrent `record_id` lookups (16 clients) | **224,843 QPS** | 0.071 ms average, 2,246,138 queries in 10 s, 0 failures |
+| `history --record-id` (100 runs) | **5.4 ms** p50 | 6.0 ms p95, 6.0 ms p99, with process start and connection |
+| `verify` / `status` (100 runs) | **53.4 / 51.1 ms** p50 | 57.9 / 53.0 ms p95, with process start and connection |
+
+These 500,000 events are one transaction. Until 0.2.4 `export` sorted the rest of such a transaction for each batch, and took 20 times as long ([#282](https://github.com/auditstream/auditstream/pull/282)).
 
 ## Adapter micro-benchmarks
 
-Node v26.13.1 timings for `@auditstream/node` (`WeakMap` scope caching per immutable `audit.as()` scope and bounded O(1) tail scan in `isTagged()`):
+`pnpm bench` on Node v26.12.0 with `@auditstream/node` 0.7.1 and a 340-byte AI agent, median of 15 samples ([output and script](https://github.com/auditstream/auditstream-js/blob/main/bench/results/0.7.1.md)):
 
-| Operation | Latency | Ops/sec | Notes |
-| :--- | ---: | ---: | :--- |
-| `encodeScope()` (Prisma plugin, cached) | **10.4 ns** | 96.3M | **134.4×** faster than uncached encoding (1,395 ns) |
-| `setConfigValue()` (cached) | **9.3 ns** | 107.5M | **66.6×** faster than uncached serialization (620 ns) |
-| `tagSql()` cached (368 B AI agent) | **24 ns** | **40.9M** | Single-query cached path (240 ns / 6.4× over 10-query batch) |
-| `isTagged()` untagged SQL (> 4,096 chars) | **4.8 ns** | 209.7M | **56.9×** faster than regex scanning (271 ns) |
-| `decodeScope()` user actor | **966 ns** | **1.03M** | Full enum, `onBehalfOf`, `tenant`, and `context` validation |
-| `decodeScope()` AI agent + context | **2,197 ns** | **455k** | Invalid `actor.type` rejected in **710 ns** (1.41M/s) |
-| `parseExportRecord()` (30-digit `numeric`) | **9.3 µs** | **108k** | ES2025 `JSON.parse` raw-source decimal preservation + validation |
+| Operation | Cached for the scope of `audit.as()` | Not cached |
+| :--- | ---: | ---: |
+| `encodeScope()` | **7.7 ns** | 3,759 ns |
+| `setConfigValue()` | **9.9 ns** | 2,147 ns |
+| `tagSql()`, user | **71.4 ns** | 1,026 ns |
+| `tagSql()`, AI agent | **77.0 ns** | — |
+
+| Operation | Time |
+| :--- | ---: |
+| `isTagged()`, untagged SQL of 5,222 characters | **8.4 ns** |
+| `decodeScope()`, user | **1,610 ns** |
+| `decodeScope()`, AI agent and context | **5,195 ns** |
+| `decodeScope()`, invalid actor type | **1,177 ns** |
+| `parseExportRecord()`, 30-digit `numeric` | **9,629 ns** |
 
 ## Cloud pooler matrix
 
 | Platform | Status | Verification details |
 | :--- | :---: | :--- |
 | **PostgreSQL&nbsp;15&#8288;–&#8288;19** | **Pass** | Identical 17/17 audit rows on 15.20, 16.15, 17.12, 18.7, and 19.0; matching tamper denials, `DEFAULT`-partition checks, and `xid8` cursor behavior |
-| **PgBouncer&nbsp;1.26.1** | **Pass** | Transaction mode: **2,407,659** stress tx at 8× oversubscription (**0 failed, 0 actor leaks**); Prisma 7.10 & Drizzle 0.45/1.0 verified |
+| **PgBouncer&nbsp;1.26.1** | **Pass** | Transaction mode, 0.2.5, 2026-12-01: **4,507,076** tx at 8× oversubscription (**0 failed, 0 wrong actors**, [output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/pgbouncer-64-clients.txt)); in CI on PostgreSQL 15–19, and with Prisma and Drizzle in the CI of the SDK |
 | **Neon** (PostgreSQL&nbsp;18.7) | **Pass** | 0.2.3, 2026-11-30: SQL suite, 16 and 160 `pgbench` clients, 1,200 clients over at most 774 server sessions, 0 actor leaks ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). HTTP and WebSocket drivers on 2026-11-24 with the pre-release SQL |
 | **Supabase Supavisor** | **Pass**, except named prepared statements | 0.2.3, 2026-11-30, PostgreSQL 17.12: SQL suite, `simple` and `extended`, 150 clients over at most 16 server sessions, 0 actor leaks ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Prisma 7.10 and Drizzle on 2026-11-24 with the pre-release SQL |
 
 ## Honest limits
 
-- **Bulk single-statement UPDATE (~15k rows/s):** Updating 10,000 rows in one statement runs row-by-row (665 ms, +64.5 µs/row) vs statement-level INSERT/DELETE (211k–213k/s, +3.7–4.0 µs/row), because transition tables cannot safely correlate changed PKs.
-- **What limits your writes:** Capture costs CPU. It takes up to 73% of single-row UPDATE throughput when the CPU is the limit (0.2.0, 4 clients; −67% to −82% in the 0.1.0 runs above) and about 7% when commits wait for the disk.
+- **Bulk single-statement UPDATE (~25k rows/s):** Captured row by row (+39 µs/row with a 368-byte actor in a comment, +18 µs in `set_config`), while INSERT and DELETE are captured per statement (242k and 262k rows/s), because transition tables cannot safely correlate changed PKs.
+- **What limits your writes:** Capture costs CPU. It takes 71% to 83% of single-row throughput when the CPU is the limit. When commits wait for the disk, the wait hides it.
+- **Excluded columns:** An UPDATE of an excluded column only writes no event, but its trigger still runs (−41% when the CPU is the limit).
 - **Aurora DSQL:** Unsupported; it [has no triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-unsupported-features.html).
 - **CockroachDB:** Unsupported and not tested; it [has no `TRUNCATE` triggers](https://www.cockroachlabs.com/docs/stable/triggers#known-limitations).
 - **Prisma Accelerate:** Not tested; use `auditTransaction()` (`set_config`), which does not depend on SQL comments.
@@ -160,7 +174,9 @@ Node v26.13.1 timings for `@auditstream/node` (`WeakMap` scope caching per immut
 
 ## Reproduce
 
-All `pgbench` scripts and pooler stress harnesses live in the engine repository:
+The scripts are in the repositories, and [the results](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.5) have the commands:
 
-- Capture & durable-disk benchmarks: [`bench/capture`](https://github.com/auditstream/auditstream/tree/main/bench/capture)
-- PgBouncer, Neon, and Supavisor harnesses: [`bench/poolers`](https://github.com/auditstream/auditstream/tree/main/bench/poolers)
+- Capture: [`bench/capture`](https://github.com/auditstream/auditstream/tree/main/bench/capture) and `cargo xtask bench`
+- 500,000 events: [`bench/scale`](https://github.com/auditstream/auditstream/tree/main/bench/scale)
+- PgBouncer, Neon, and Supavisor: [`bench/poolers`](https://github.com/auditstream/auditstream/tree/main/bench/poolers)
+- TypeScript SDK: [`pnpm bench`](https://github.com/auditstream/auditstream-js/blob/main/scripts/bench.mjs)
