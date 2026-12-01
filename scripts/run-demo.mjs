@@ -1,20 +1,19 @@
 // Runs the local demo of Getting Started as shown and checks what it prints. Needs Docker, psql, the
 // CLI in PATH, and port 5432 free. It leaves the container as-demo running.
+// Usage: node scripts/run-demo.mjs <directory>
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdirSync, readFileSync } from "node:fs";
 
 const page = readFileSync("src/content/docs/getting-started.md", "utf8");
 const blocks = [...page.matchAll(/^```bash\n([\s\S]*?)^```$/gm)].map(([, code]) => code);
 const start = blocks.findIndex((code) => code.includes("--name as-demo"));
 if (start === -1) throw new Error("Getting Started has no local demo");
 
-const cwd = mkdtempSync(join(tmpdir(), "demo-"));
+const cwd = process.argv[2];
+mkdirSync(cwd);
 // The last block of the demo follows the one that starts it, in the same terminal.
 const script = `${blocks[start]}\necho '--- json'\n${blocks[start + 1]}`;
 const { stdout, stderr } = spawnSync("bash", ["-c", script], { cwd, encoding: "utf8" });
-rmSync(cwd, { recursive: true, force: true });
 console.log(stdout);
 console.error(stderr);
 

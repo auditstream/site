@@ -140,8 +140,9 @@ jobs:
       - uses: ./engine/actions/setup
         with:
           version: ${{ steps.page.outputs.version }}
-      - run: node scripts/run-demo.mjs
+      - run: node scripts/run-demo.mjs demo
       - name: Verify PostgreSQL audit trail health
+        working-directory: demo # has auditstream.toml
         env:
           AUDITSTREAM_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
         run: auditstream verify --format json
