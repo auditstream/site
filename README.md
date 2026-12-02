@@ -25,7 +25,7 @@ pnpm build     # static build + Pagefind search index in dist/
 pnpm preview   # preview dist/ locally (including live Pagefind search)
 ```
 
-CI runs what the pages show. `snippets/` compiles and runs the TypeScript with the published SDK and runs the Python, `scripts/run-quickstart.mjs` runs each tab of the home page, `scripts/run-demo.mjs` runs the local demo of Getting Started and the plain SQL page, and `scripts/run-install.mjs` installs the CLI on macOS and Windows. A new TypeScript or Python snippet needs a line in `snippets/run.mjs`.
+CI runs what the pages show. `snippets/` compiles and runs the TypeScript with the published SDK and runs the Python, `scripts/run-quickstart.mjs` runs each tab of the home page, `scripts/run-demo.mjs` runs the local demo of Getting Started and the plain SQL page, `scripts/run-install.mjs` installs the CLI on macOS and Windows, and `scripts/run-export.mjs` runs it there against PostgreSQL. A new TypeScript or Python snippet needs a line in `snippets/run.mjs`.
 
 The build writes `/llms.txt` and `/llms-full.txt` from the same pages for coding agents, and `scripts/check-llms.mjs` checks them. The rules for agents are in `src/lib/llms.ts`.
 

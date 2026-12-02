@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: Install the CLI, run a 60-second local demo, and wire your first application.
+description: Install the CLI, run a local demo, and wire your first application.
 section: Get Started
 order: 2
 eyebrow: GET STARTED · QUICKSTART
@@ -59,9 +59,9 @@ docker compose down -v
 
 If port `5432` is already in use locally, prefix `docker compose up` with `AUDITSTREAM_PG_PORT=55432`.
 
-### Manual 60-second local demo
+### Manual local demo
 
-Or run a 60-second local demo against PostgreSQL (with `--exclude` PII redaction, an `INSERT`, and an AI-agent `UPDATE` acting `onBehalfOf` a user):
+Or run a local demo against PostgreSQL (with `--exclude` PII redaction, an `INSERT`, and an AI-agent `UPDATE` acting `onBehalfOf` a user):
 
 ```bash
 export DB="postgres://postgres:postgres@127.0.0.1:5432/postgres"

@@ -160,12 +160,12 @@ jobs:
       matrix:
         include:
           - { os: macos-latest, method: Shell }
-          - { os: macos-latest, method: Homebrew }
+          - { os: macos-latest, method: Homebrew, export: true }
           - { os: macos-latest, method: npm }
-          - { os: windows-latest, method: PowerShell }
+          - { os: windows-latest, method: PowerShell, export: true }
           - { os: windows-latest, method: npm }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -180,3 +180,7 @@ jobs:
         shell: bash
         env:
           METHOD: ${{ matrix.method }}
+      # The CLI against PostgreSQL on macOS and Windows: init, the migration, writes and export.
+      - if: matrix.export
+        run: node scripts/run-export.mjs
+        shell: bash

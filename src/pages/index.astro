@@ -183,8 +183,9 @@ const heroInstallCmd = "brew install auditstream/tap/auditstream";
             <h2 class="pillar-title">Pooler-safe actors</h2>
             <p class="pillar-body">
               Actors travel in trailing SQL comments (AI agents
-              <code class="ic">onBehalfOf</code> users), with <strong class="pillar-em">0 leaks</strong> across
-              4.5M PgBouncer transactions. Also tested on Neon and Supabase; not on RDS Proxy.
+              <code class="ic">onBehalfOf</code> users), with <strong class="pillar-em">0 leaks</strong> in
+              499,749 PgBouncer transactions that share connections with and without an actor. Also tested
+              on Neon and Supabase; not on RDS Proxy.
             </p>
           </div>
 
@@ -263,7 +264,7 @@ const heroInstallCmd = "brew install auditstream/tap/auditstream";
             <div class="proof-metric">4.5M</div>
             <div class="proof-label">Pooled transactions</div>
             <p class="proof-desc">
-              PgBouncer 1.26 · 0&nbsp;failed, 0&nbsp;wrong actors.
+              PgBouncer 1.26 · 0&nbsp;failed, each one recorded; 0&nbsp;leaks in the mixed test.
             </p>
           </div>
 
