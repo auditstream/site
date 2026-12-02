@@ -127,7 +127,7 @@ The published CLI on 500,000 events (328 MB in 3 monthly partitions, `fsync=on`,
 | `export` JSONL (`--batch-size 5000`) | **223,132/s** | 143.4 MB/s, 2.24 s, 321.4 MB, 30-digit `numeric` values kept |
 | `export` JSONL, one masked and one removed column | **185,670/s** | 107.9 MB/s, 2.69 s |
 | `export` CSV (`--batch-size 5000`) | **204,485/s** | 108.2 MB/s, 2.45 s, 264.4 MB |
-| Single `record_id` SQL lookup | **0.054 ms** | `EXPLAIN (ANALYZE, BUFFERS)`: 7 shared buffer hits through the partial hash index |
+| Single `record_id` SQL lookup | **0.054 ms** | `EXPLAIN (ANALYZE, BUFFERS)`: 7 shared buffer hits through the hash index of 0.2.5, which 0.2.6 replaced |
 | Concurrent `record_id` lookups (16 clients) | **224,843 QPS** | 0.071 ms average, 2,246,138 queries in 10 s, 0 failures |
 | `history --record-id` (100 runs) | **5.4 ms** p50 | 6.0 ms p95, 6.0 ms p99, with process start and connection |
 | `verify` / `status` (100 runs) | **53.4 / 51.1 ms** p50 | 57.9 / 53.0 ms p95, with process start and connection |

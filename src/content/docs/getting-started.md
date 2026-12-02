@@ -7,13 +7,13 @@ eyebrow: GET STARTED · QUICKSTART
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.5</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.6</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.1</span>
 </div>
 
 ## 1. Install the CLI
 
-Install the prebuilt `auditstream` v0.2.5 binary:
+Install the prebuilt `auditstream` v0.2.6 binary:
 
 ```bash
 # Shell (macOS and Linux)
@@ -139,7 +139,7 @@ auditstream init \
 
 - **Schema & role:** `auditstream` schema, one `NOLOGIN` owner role per database, and read access to the history plus `log_event()` for the roles in `capture.app_roles` ([Cloud & Security](/docs/cloud-and-security/)).
 - **Partitioned history:** Monthly `auditstream.changes` partitions three months ahead plus a `DEFAULT` partition.
-- **Indexes:** A BRIN index on `occurred_at` and a partial HASH index on `record_id` (`IS NOT NULL`).
+- **Indexes:** A BRIN index on `occurred_at` and `changes_record_idx`, a B-tree on a hash of the table and `record_id`, then the schema.
 - **Hybrid triggers:** Statement-level INSERT/DELETE triggers, row-level UPDATE triggers, and TRUNCATE triggers.
 
 ### Keep the monthly partitions ahead

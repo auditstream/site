@@ -14,7 +14,7 @@ How Auditstream compares against PostgreSQL-native tools (`supa_audit`, DIY PL/p
 | :--- | :--- | :--- | :--- | :--- |
 | **Row diffs** | `before`/`after` `jsonb` + `changed` + column `--exclude` | `record` / `old_record` `jsonb` in `audit.record_version` | Whatever you author and maintain | SQL text logs only (no row diffs) |
 | **Actor & AI** | Trailing SQL comment + `set_config` + `onBehalfOf` | `auth.uid()` / `auth.role()` on Supabase only (no app/AI transport) | Custom session vars (often pooler-unsafe) | DB role (`session_user`) only |
-| **Storage & scale** | Monthly partitions + BRIN + partial HASH + `xid8` export | Single unpartitioned table (bloat/vacuum risk on heavy tables) | You build partitioning, indexes & export cursors | Server log files + external log pipeline |
+| **Storage & scale** | Monthly partitions + BRIN + hashed B-tree lookup + `xid8` export | Single unpartitioned table (bloat/vacuum risk on heavy tables) | You build partitioning, indexes & export cursors | Server log files + external log pipeline |
 | **Drift & CI** | `auditstream verify` in CI (`--fix` pre-creates future partitions) | None built in | Manual audits; silent drift on DDL changes | Config check only |
 | **Deployment** | Plain SQL migrations on any PostgreSQL 15–19 (no extension) | Pure-SQL extension / script (needs `uuid-ossp`; repo archived Feb 2025) | Plain SQL migrations | Requires `pgaudit` extension + log sink |
 

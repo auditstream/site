@@ -28,7 +28,7 @@
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "@types/react": "19.3.1",
-    "auditstream": "0.2.5",
+    "auditstream": "0.2.6",
     "prisma": "7.10.1",
     "tsx": "4.23.15",
     "typescript": "5.9.3"

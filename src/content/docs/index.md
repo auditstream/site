@@ -7,7 +7,7 @@ eyebrow: GET STARTED · OVERVIEW
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.5</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.6</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.1</span>
 </div>
 
