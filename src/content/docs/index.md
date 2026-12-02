@@ -33,7 +33,7 @@ eyebrow: GET STARTED · OVERVIEW
 
 | Target | Status | Details |
 | :--- | :--- | :--- |
-| **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 (verified 15.20–19.0), PgBouncer 1.26, Neon, and Supabase |
+| **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 (verified 15.20–19.0) and PgBouncer 1.26 in CI; Neon and Supabase once, with 0.2.3 ([Cloud & Security](/docs/cloud-and-security/)) |
 | **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL is the only engine |
 | **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` v0.7.1 for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
 | **Python&nbsp;SDK** | [Planned](https://github.com/auditstream/auditstream/issues/285) | No native SDK yet — works today via `psycopg` and SQL comments |
@@ -45,7 +45,7 @@ eyebrow: GET STARTED · OVERVIEW
   <a class="docs-card" href="/docs/getting-started/">
     <div class="docs-card-tag">Get Started</div>
     <div class="docs-card-title">Getting Started</div>
-    <div class="docs-card-desc">Install the CLI, run a 60-second local demo, and wire your first app.</div>
+    <div class="docs-card-desc">Install the CLI, run a local demo, and wire your first app.</div>
   </a>
   <a class="docs-card" href="/docs/typescript/">
     <div class="docs-card-tag">SDKs &amp; Languages</div>

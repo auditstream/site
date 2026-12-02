@@ -15,7 +15,7 @@ The engine figures are of CLI 0.2.5 and the SDK figures of 0.7.1, both measured 
   </div>
   <div class="docs-kpi">
     <div class="docs-kpi-val">4.5M tx</div>
-    <div class="docs-kpi-label">PgBouncer 1.26 · 0&nbsp;failed · 0&nbsp;wrong actors</div>
+    <div class="docs-kpi-label">PgBouncer 1.26 · 0&nbsp;failed · 0&nbsp;leaks in the mixed test</div>
   </div>
   <div class="docs-kpi">
     <div class="docs-kpi-val">0.054 ms</div>
@@ -116,7 +116,7 @@ Transaction mode with 64 clients on 8 server connections (8× oversubscribed), 1
 | `extended` | **56,066.2 tps** | 24,249.5 tps | **2.31×** | 1,201,572 tx |
 | `prepared` | **70,779.9 tps** | 30,442.5 tps | **2.33×** | 1,514,385 tx |
 
-> **Mixed leak test (`extended`):** **499,749 interleaved tx** (249,840 `set_config` + 249,909 without an actor), **0 wrong actors**, **0 failed** (**4,507,076 tx** in total). Comments run more transactions because a single statement needs no `BEGIN … COMMIT` that holds a server connection.
+> **Mixed leak test (`extended`):** **499,749 interleaved tx** (249,840 `set_config` + 249,909 without an actor) on the same server connections, **0 leaks**: every transaction without an actor recorded none, and every `set_config` one recorded `set_config`. **0 failed**. The six other runs (4,007,327 tx; **4,507,076 tx** with this one) give every transaction the same actor, so they show that each transaction is recorded with its transport, not that actors stay apart. Comments run more transactions because a single statement needs no `BEGIN … COMMIT` that holds a server connection.
 
 ### 500k-row CLI scale
 
@@ -157,8 +157,8 @@ These 500,000 events are one transaction. Until 0.2.4 `export` sorted the rest o
 
 | Platform | Status | Verification details |
 | :--- | :---: | :--- |
-| **PostgreSQL&nbsp;15&#8288;–&#8288;19** | **Pass** | Identical 17/17 audit rows on 15.20, 16.15, 17.12, 18.7, and 19.0; matching tamper denials, `DEFAULT`-partition checks, and `xid8` cursor behavior |
-| **PgBouncer&nbsp;1.26.1** | **Pass** | Transaction mode, 0.2.5, 2026-12-01: **4,507,076** tx at 8× oversubscription (**0 failed, 0 wrong actors**, [output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/pgbouncer-64-clients.txt)); in CI on PostgreSQL 15–19, and with Prisma and Drizzle in the CI of the SDK |
+| **PostgreSQL&nbsp;15&#8288;–&#8288;19** | **Pass** | Identical 17/17 audit rows on 15.20, 16.15, 17.12, 18.7, and 19.0; matching tamper denials, `DEFAULT`-partition checks, and `xid8` cursor behavior ([CI](https://github.com/auditstream/auditstream/blob/main/.github/workflows/poolers.yml), on every change and every week) |
+| **PgBouncer&nbsp;1.26.1** | **Pass** | Transaction mode, 0.2.5, 2026-12-01: **4,507,076** tx at 8× oversubscription (**0 failed**, each recorded with its transport; **0 leaks** in the 499,749-transaction mixed test, [output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/pgbouncer-64-clients.txt)); in CI on PostgreSQL 15–19, and with Prisma and Drizzle in the CI of the SDK |
 | **Neon** (PostgreSQL&nbsp;18.7) | **Pass** | 0.2.3, 2026-11-30: SQL suite, 16 and 160 `pgbench` clients, 1,200 clients over at most 774 server sessions, 0 actor leaks ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). HTTP and WebSocket drivers on 2026-11-24 with the pre-release SQL |
 | **Supabase Supavisor** | **Pass**, except named prepared statements | 0.2.3, 2026-11-30, PostgreSQL 17.12: SQL suite, `simple` and `extended`, 150 clients over at most 16 server sessions, 0 actor leaks ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Prisma 7.10 and Drizzle on 2026-11-24 with the pre-release SQL |
 
@@ -167,7 +167,7 @@ These 500,000 events are one transaction. Until 0.2.4 `export` sorted the rest o
 - **Bulk single-statement UPDATE (~25k rows/s):** Captured row by row (+39 µs/row with a 368-byte actor in a comment, +18 µs in `set_config`), while INSERT and DELETE are captured per statement (242k and 262k rows/s), because transition tables cannot safely correlate changed PKs.
 - **What limits your writes:** Capture costs CPU. It takes 71% to 83% of single-row throughput when the CPU is the limit. When commits wait for the disk, the wait hides it.
 - **Excluded columns:** An UPDATE of an excluded column only writes no event, but its trigger still runs (−41% when the CPU is the limit).
-- **Aurora DSQL:** Unsupported; it [has no triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-unsupported-features.html).
+- **Aurora DSQL:** Unsupported. [The SQL it supports](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-supported-sql-subsets.html) has no `CREATE TRIGGER`, and AWS [recommends application logic instead of triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-migration-guide.html).
 - **CockroachDB:** Unsupported and not tested; it [has no `TRUNCATE` triggers](https://www.cockroachlabs.com/docs/stable/triggers#known-limitations).
 - **Prisma Accelerate:** Not tested; use `auditTransaction()` (`set_config`), which does not depend on SQL comments.
 - **AWS RDS Proxy:** Not tested. [AWS documents](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) that `set_config(..., true)` pins the session and names no rule about comments for PostgreSQL.

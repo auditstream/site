@@ -14,7 +14,7 @@ Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** conne
 
 | Platform | Transport | Operational notes |
 | :--- | :--- | :--- |
-| **PgBouncer 1.26** (transaction) | Trailing SQL comment | In CI on PostgreSQL 15–19. Stress run with 0.2.5: **4,507,076 tx** at 8× oversubscription (**0 failed, 0 wrong actors**); **2.3× as many transactions** as with `set_config` ([Benchmarks](/docs/evidence/#pgbouncer-126)). |
+| **PgBouncer 1.26** (transaction) | Trailing SQL comment | In CI on PostgreSQL 15–19. Stress run with 0.2.5: **4,507,076 tx** at 8× oversubscription (**0 failed**; **0 leaks** in 499,749 that mix `set_config` and no actor on the same connections); **2.3× as many transactions** as with `set_config` ([Benchmarks](/docs/evidence/#pgbouncer-126)). |
 | **Neon** (PostgreSQL&nbsp;18.7) | Trailing SQL comment | Run on 2026-11-30 with 0.2.3: 1,200 clients over at most 774 server sessions, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Non-superuser `CREATEROLE` migrations create the owner role automatically on PostgreSQL 16+. |
 | **Supabase** (PostgreSQL&nbsp;17.12) | Comment or JWT fallback | Supavisor in transaction mode, run on 2026-11-30 with 0.2.3: 150 clients over at most 16 server sessions, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Named prepared statements fail on Supavisor with and without Auditstream. The CLI works through it from 0.2.4 on; earlier versions need session mode (port 5432). Without comment/`set_config`, falls back to `request.jwt.claims` `sub` (`actor_source = 'jwt'`). |
 | **AWS RDS Proxy** | Trailing SQL comment | **Not tested.** [AWS documents](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) that `set_config(..., true)` pins the session and names no rule about comments for PostgreSQL. A statement over 16 KB pins it in any case. |
@@ -57,11 +57,11 @@ Every release runs static analysis, memory-safety enforcement, and provenance ch
 
 | Check | Result | Verification |
 | :--- | :--- | :--- |
-| **SonarCloud (Engine)** | On 2026-12-01: 0 bugs · 0 vulnerabilities · 4 smells (A/A/A), **95.3%** line coverage | [Engine report](https://sonarcloud.io/project/overview?id=auditstream_auditstream) |
-| **SonarCloud (JS SDK)** | On 2026-12-01: 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **97.5%** line coverage | [JS SDK report](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
+| **SonarCloud (Engine)** | On 2026-12-02: 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **95.3%** line coverage | [Engine report](https://sonarcloud.io/project/overview?id=auditstream_auditstream) |
+| **SonarCloud (JS SDK)** | On 2026-12-02: 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **97.5%** line coverage | [JS SDK report](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
 | **CodeQL (Rust & TS)** | Passing on `main` across engine and adapter repositories | [Engine](https://github.com/auditstream/auditstream/actions/workflows/github-code-scanning/codeql) · [JS&nbsp;SDK](https://github.com/auditstream/auditstream-js/actions/workflows/github-code-scanning/codeql) |
 | **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/auditstream-v0.2.5/Cargo.toml#L44-L45) |
-| **OpenSSF Scorecard** | On 2026-12-01: engine **6.1 / 10**, JS SDK **7.4 / 10** | [Engine](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream) · [JS&nbsp;SDK](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
+| **OpenSSF Scorecard** | On 2026-12-02: engine **6.2 / 10**, JS SDK **7.4 / 10** | [Engine](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream) · [JS&nbsp;SDK](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
 | **Provenance & Docker** | SLSA Build Attestations, multi-arch (`amd64`/`arm64`) `distroless/static-debian12:nonroot` pinned by SHA-256 (`USER nonroot:nonroot`), npm Sigstore provenance | [Attestations](https://github.com/auditstream/auditstream/attestations) |
 
 > **Vulnerability disclosure:** Report security issues privately via [SECURITY.md](https://github.com/auditstream/auditstream/security/policy) (`security@auditstream.dev`, 3-business-day acknowledgment target).
