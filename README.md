@@ -27,6 +27,8 @@ pnpm preview   # preview dist/ locally (including live Pagefind search)
 
 CI runs what the pages show. `snippets/` compiles and runs the TypeScript with the published SDK and runs the Python, `scripts/run-quickstart.mjs` runs each tab of the home page, `scripts/run-demo.mjs` runs the local demo of Getting Started and the plain SQL page, and `scripts/run-install.mjs` installs the CLI on macOS and Windows. A new TypeScript or Python snippet needs a line in `snippets/run.mjs`.
 
+The build writes `/llms.txt` and `/llms-full.txt` from the same pages for coding agents, and `scripts/check-llms.mjs` checks them. The rules for agents are in `src/lib/llms.ts`.
+
 After a release, update the versions in the pages and in `snippets/package.json`. `pnpm check` lists them.
 
 ## Deployment
