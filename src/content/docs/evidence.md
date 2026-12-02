@@ -6,7 +6,7 @@ order: 10
 eyebrow: REFERENCE · BENCHMARKS
 ---
 
-The engine figures are of CLI 0.2.5 and the SDK figures of 0.7.1, both measured on 2026-12-01. Every table links to its raw output, and [the results](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.5) have the commands. Each engine run stops at the first failed transaction or missing history row.
+The engine figures are of CLI 0.2.5, except the 500,000-event run of 0.2.6 (2026-12-02), and the SDK figures are of 0.7.1, measured on 2026-12-01. Every table links to its raw output, and the results of [0.2.5](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.5) and [0.2.6](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.6) have the commands. Each engine run stops at the first failed transaction or missing history row.
 
 <div class="docs-kpis">
   <div class="docs-kpi">
@@ -18,8 +18,8 @@ The engine figures are of CLI 0.2.5 and the SDK figures of 0.7.1, both measured 
     <div class="docs-kpi-label">PgBouncer 1.26 · 0&nbsp;failed · 0&nbsp;leaks in the mixed test</div>
   </div>
   <div class="docs-kpi">
-    <div class="docs-kpi-val">0.054 ms</div>
-    <div class="docs-kpi-label">Lookup in 500k events · 225k QPS</div>
+    <div class="docs-kpi-val">0.113 ms</div>
+    <div class="docs-kpi-label">Lookup in 500k events · 178k QPS</div>
   </div>
   <div class="docs-kpi">
     <div class="docs-kpi-val">25k rows/s</div>
@@ -120,17 +120,19 @@ Transaction mode with 64 clients on 8 server connections (8× oversubscribed), 1
 
 ### 500k-row CLI scale
 
-The published CLI on 500,000 events (328 MB in 3 monthly partitions, `fsync=on`, [raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/scale-500k.txt)):
+The published CLI 0.2.6 on 500,000 events (329 MB in 3 monthly partitions, `fsync=on`, [raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.6/scale-500k.txt)):
 
 | Operation | Result | Notes |
 | :--- | ---: | :--- |
-| `export` JSONL (`--batch-size 5000`) | **223,132/s** | 143.4 MB/s, 2.24 s, 321.4 MB, 30-digit `numeric` values kept |
-| `export` JSONL, one masked and one removed column | **185,670/s** | 107.9 MB/s, 2.69 s |
-| `export` CSV (`--batch-size 5000`) | **204,485/s** | 108.2 MB/s, 2.45 s, 264.4 MB |
-| Single `record_id` SQL lookup | **0.054 ms** | `EXPLAIN (ANALYZE, BUFFERS)`: 7 shared buffer hits through the hash index of 0.2.5, which 0.2.6 replaced |
-| Concurrent `record_id` lookups (16 clients) | **224,843 QPS** | 0.071 ms average, 2,246,138 queries in 10 s, 0 failures |
-| `history --record-id` (100 runs) | **5.4 ms** p50 | 6.0 ms p95, 6.0 ms p99, with process start and connection |
-| `verify` / `status` (100 runs) | **53.4 / 51.1 ms** p50 | 57.9 / 53.0 ms p95, with process start and connection |
+| `export` JSONL (`--batch-size 5000`) | **220,638/s** | 141.8 MB/s, 2.27 s, 321.4 MB, 30-digit `numeric` values kept |
+| `export` JSONL, one masked and one removed column | **185,756/s** | 108.0 MB/s, 2.69 s |
+| `export` CSV (`--batch-size 5000`) | **200,680/s** | 106.1 MB/s, 2.49 s, 264.4 MB |
+| One lookup, as `history --record-id` queries | **0.113 ms** | `EXPLAIN (ANALYZE, BUFFERS)`: 3 to 4 shared buffer hits per partition through `changes_record_idx`, sorted, `LIMIT 50` |
+| The same lookup from 16 clients | **178,354 QPS** | 0.090 ms average, 1,781,607 queries in 10 s, 0 failures |
+| `history --record-id` (100 runs) | **5.7 ms** p50 | 5.9 ms p95, 8.3 ms p99, with process start and connection |
+| `verify` / `status` (100 runs) | **53.8 / 57.6 ms** p50 | 59.1 / 102.1 ms p95, with process start and connection |
+
+With 0.2.5 the lookup rows measured `WHERE record_id = …` alone, which its hash index served: 0.054 ms and 224,843 QPS ([raw output](https://github.com/auditstream/auditstream/blob/main/bench/results/0.2.5/scale-500k.txt)). The index of 0.2.6 needs the table in the query, so they now measure what the CLI sends ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)).
 
 These 500,000 events are one transaction. Until 0.2.4 `export` sorted the rest of such a transaction for each batch, and took 20 times as long ([#282](https://github.com/auditstream/auditstream/pull/282)).
 
