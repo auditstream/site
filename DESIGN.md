@@ -179,7 +179,7 @@ components:
 
 **Creative North Star: "Warm Architectural Paper" (Light) & "Forensic Ledger Obsidian" (Dark)**
 
-Auditstream's visual language prioritizes calm editorial restraint, generous whitespace, and zero visual friction across both Light and Dark themes. Light mode rests on warm gallery off-white (`#fafaf8`), pure white elevated frames (`#ffffff`), delicate warm stone hairlines (`#e6e6df` / `#d4d4ca`), and crisp slate ink (`#0f172a`). Dark mode aligns directly to the official brand kit's Forensic Ledger Obsidian palette: `#0c0f13` ground, `#11161d` alternate bands, `#131820` elevated surfaces, `#222a36` / `#323d4f` structural hairlines, `#edf1f5` Mineral White ink, and `#6ba6ff` Signal Cobalt accents.
+Auditstream's visual language prioritizes calm editorial restraint, generous whitespace, and zero visual friction across both Light and Dark themes. Light mode rests on warm gallery off-white (`#fafaf8`), pure white elevated frames (`#ffffff`), delicate warm stone hairlines (`#e6e6df` / `#d4d4ca`), and crisp slate ink (`#0f172a`). Dark mode aligns directly to the official brand kit's Forensic Ledger Obsidian palette: `#0c0f13` ground, `#11161d` alternate bands, `#131820` elevated surfaces, `#26303e` / `#323d4f` structural hairlines, `#edf1f5` Mineral White ink, and `#6ba6ff` Signal Cobalt accents.
 
 Decorative clutter — uppercase kickers above headings, stacked card grids, corner brackets, neon dark-mode glows, and heavy client runtimes — is intentionally avoided so database evidence, SQL attribution, and immutable diffs speak clearly on their own.
 
@@ -200,7 +200,7 @@ Every foreground/background pair — including muted labels (`#5b6676`), syntax 
 - **Editorial Cobalt** (`#1d4ed8`, hover `#1e40af`, soft tint `#eff6ff`): Reserved for active links, keyboard focus rings, active tab indicators, trailing `/*auditstream='…'*/` SQL comment pills, and the live capture pulse.
 
 ### Secondary
-- **Committed Emerald** (`#047857`, soft tint `#ecfdf5`): Signals verified persistence, `Recorded` confirmation chips, `PG Trigger` capture state, and `+` added JSONB/SQL diff lines.
+- **Committed Emerald** (`#047857`, soft tint `#ecfdf5`): Signals verified persistence, `Recorded` confirmation chips, `DB Trigger` capture state, and `+` added JSONB/SQL diff lines.
 
 ### Tertiary
 - **Diff Vermilion** (`#b91c1c`, soft tint `#fef2f2`): Exclusively denotes `−` removed diff values and error status badges.
@@ -263,7 +263,7 @@ Surfaces remain completely flat at rest, separated by `1px` hairlines (`#e6e6df`
 
 ### Navigation & BrandMark
 - **BrandMark (`E4+ · Eco Duplo`):** Geometric `256×256` SVG emblem (`src/components/BrandMark.astro`) combining a leading Editorial Cobalt (`var(--accent)`) tilted crescent echo with a primary slate (`currentColor`) monolith cut by two parallel ledger slots (`fill-rule="evenodd"`), paired with `Auditstream` in header and footer lockups.
-- **Desktop:** Sticky translucent warm paper header (`rgba(250, 250, 248, 0.88)` + `backdrop-filter: blur(12px)`), `E4+ · Eco Duplo` BrandMark + `Auditstream` on left, strictly 3 links (`Docs`, `Benchmarks`, `GitHub ↗`) + `Search ⌘K` chip on right.
+- **Desktop:** Sticky translucent warm paper header (`rgba(250, 250, 248, 0.88)` + `backdrop-filter: blur(12px)`), `E4+ · Eco Duplo` BrandMark + `Auditstream` on left, strictly 4 links (`Docs`, `Benchmarks`, `Roadmap`, `GitHub ↗`) + `Search ⌘K` chip and theme toggle on right.
 - **Mobile (`<= 768px`):** `44×44px` Search and Menu drawer controls with `Escape` and outside-click dismissal.
 
 ### Editorial Docs Components
