@@ -1,12 +1,12 @@
 ---
 title: TypeScript
-description: ESM-only packages (v0.7.1) for Node.js, Prisma 7, Drizzle, Next.js 16, Hono, and Express — built around AsyncLocalStorage.run() with zero capture logic in JavaScript.
+description: ESM-only packages (v0.7.2) for Node.js, Prisma 7, Drizzle, Next.js 16, Hono, and Express — built around AsyncLocalStorage.run() with zero capture logic in JavaScript.
 section: SDKs & Languages
 order: 3
 eyebrow: SDKS & LANGUAGES · TYPESCRIPT
 ---
 
-[`auditstream-js`](https://github.com/auditstream/auditstream-js) ships three ESM-only packages (v0.7.1): `@auditstream/node` manages actor scope while ORM and HTTP adapters forward it to PostgreSQL.
+[`auditstream-js`](https://github.com/auditstream/auditstream-js) ships three ESM-only packages (v0.7.2): `@auditstream/node` manages actor scope while ORM and HTTP adapters forward it to PostgreSQL.
 
 > **Triggers live in PostgreSQL:** Adapters never create audit tables or triggers. Apply migrations first with the CLI ([Getting Started](/docs/getting-started/)).
 
@@ -40,7 +40,7 @@ eyebrow: SDKS & LANGUAGES · TYPESCRIPT
   </a>
 </div>
 
-## Packages (v0.7.1)
+## Packages (v0.7.2)
 
 ```bash
 # Core runtime + HTTP/Next.js middlewares
@@ -51,7 +51,7 @@ pnpm add @auditstream/prisma   # Prisma 7.1+
 pnpm add @auditstream/drizzle  # Drizzle 0.45 or 1.x
 ```
 
-| Package (v0.7.1) | Responsibility | Peer dependencies |
+| Package (v0.7.2) | Responsibility | Peer dependencies |
 | :--- | :--- | :--- |
 | `@auditstream/node` | `AsyncLocalStorage` (`run()`), `audit.as()`, `audit.log()`, `audit.history()`, `audit.query()`, `safeRequestId()`, codec, `/express`, `/hono`, `/next` | `express`, `hono`, `next` (optional) |
 | `@auditstream/prisma` | `auditstream()` SQL comments plugin with `wrapPrisma()` (Prisma 7.1+) and `auditTransaction()` `set_config` fallback | `@prisma/client` `>=7.1.0 <8`, `@auditstream/node` |
