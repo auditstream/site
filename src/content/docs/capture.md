@@ -28,7 +28,7 @@ Inside every trigger, PostgreSQL resolves the acting identity in strict preceden
 
 ## Indexing & hot paths
 
-- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and, since 0.2.6, `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). With the hash index of 0.2.5, a lookup took **0.054 ms** in 500,000 events ([Benchmarks](/docs/evidence/#500k-row-cli-scale)).
+- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and, since 0.2.6, `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). A lookup as `auditstream history` sends it takes **0.113 ms** in 500,000 events ([Benchmarks](/docs/evidence/#500k-row-cli-scale)).
 - **Fast single-column PK path:** `capture()` builds single-column PKs via `jsonb_build_object(...)`, skips empty exclusion lists, and exits excluded-only UPDATE no-ops before calling `resolve_actor()`.
 
 ## History table
