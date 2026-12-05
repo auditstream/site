@@ -15,14 +15,34 @@ eyebrow: SDKS & LANGUAGES · PYTHON
 Tracked under [`auditstream#285`](https://github.com/auditstream/auditstream/issues/285). The planned SDK mirrors the [TypeScript SDK](/docs/typescript/) thin-adapter design: zero capture logic in Python, `contextvars.ContextVar` isolation, and automatic SQL comment tagging.
 
 - **Core (`auditstream`):** `with audit.as_(actor):` / `async with` scope manager, `audit.delegate()`, plus `audit.log()`, `audit.history()`, and `audit.query()`.
-- **SQLAlchemy, `psycopg` 3 &amp; `asyncpg`:** Trailing SQL comment tagging by default (pooler-safe across PgBouncer, Neon, and Supavisor), plus Alembic and Django migration support in the CLI.
+- **SQLAlchemy, `psycopg` 3 &amp; `asyncpg`:** Trailing SQL comment tagging by default (pooler-safe across PgBouncer, Neon, and Supavisor), plus Django migration support in the CLI (Alembic revisions ship in the CLI since 0.2.7).
 - **FastAPI, LangGraph/PydanticAI &amp; Django:** Request and agent lifecycle integrations attaching authenticated user and AI agent actors across queries and background tasks.
 
 See the [Roadmap](/docs/roadmap/#v04-python-sdk-and-siem-export) for sequencing, or request a framework on [GitHub Discussions](https://github.com/auditstream/auditstream/discussions).
 
 ## Use today (`psycopg`)
 
-Apply migrations with the CLI first ([Getting Started](/docs/getting-started/)), then attach actors using Python's standard library (`json` + `base64`).
+Apply the capture migration first, then attach actors using Python's standard library (`json` + `base64`).
+
+### Capture migration with Alembic
+
+With Alembic or Flask-Migrate, `auditstream init` writes the capture migration as an Alembic revision. Run `init` in the directory that holds `alembic.ini` (with Flask-Migrate, the project root that holds `migrations/alembic.ini`), after the audited tables exist:
+
+```bash
+auditstream init \
+  --migrations alembic \
+  --table public.invoice \
+  --exclude public.invoice.password_hash \
+  --app-role app_user
+
+alembic upgrade head   # or: flask db upgrade
+```
+
+- **Where it goes:** `<YYYYMMDDHHMMSS>_auditstream.py` in the versions directory that `alembic.ini` names, with `down_revision` set to the current head. `init` reads the ini and the revisions statically and runs no Python. With several heads, run `alembic merge` first; with several `version_locations`, or Alembic settings in `pyproject.toml`, pass `--out`.
+- **How it runs:** The revision runs the same statements as the other formats, one by one in the transaction Alembic opens around `upgrade()`. Apply it on a direct (non-pooled) PostgreSQL connection.
+- **Forward only:** `downgrade()` raises, and so does offline `alembic upgrade --sql`. For a SQL script, use `--migrations sql` and `psql` as in [Getting Started](/docs/getting-started/).
+
+When the database's owner, or anyone who can change its or the role's settings, is not trusted, apply it with `PGOPTIONS='-c search_path=pg_catalog,pg_temp'` and set `version_table_schema` in `env.py`, as the [`init` reference](https://github.com/auditstream/auditstream/blob/main/docs/reference/cli/init.md#alembic) explains.
 
 ### Trailing SQL comment
 

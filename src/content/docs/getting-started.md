@@ -7,13 +7,13 @@ eyebrow: GET STARTED · QUICKSTART
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.6</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.7</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.2</span>
 </div>
 
 ## 1. Install the CLI
 
-Install the prebuilt `auditstream` v0.2.6 binary:
+Install the prebuilt `auditstream` v0.2.7 binary:
 
 ```bash
 # Shell (macOS and Linux)
@@ -125,7 +125,7 @@ auditstream --database-url "$DB" \
 
 ### Generate migrations for your project
 
-For Prisma or Drizzle projects, write migrations directly into your project folder:
+For Prisma, Drizzle, or Alembic ([Python](/docs/python/#capture-migration-with-alembic)) projects, write migrations directly into your project folder:
 
 ```bash
 auditstream init \
@@ -135,7 +135,7 @@ auditstream init \
   --exclude public.users.password_hash
 ```
 
-`auditstream init` generates idempotent Prisma, Drizzle, or SQL migrations containing:
+`auditstream init` generates idempotent Prisma, Drizzle, or SQL migrations, or an Alembic revision, containing:
 
 - **Schema & role:** `auditstream` schema, one `NOLOGIN` owner role per database, and read access to the history plus `log_event()` for the roles in `capture.app_roles` ([Cloud & Security](/docs/cloud-and-security/)).
 - **Partitioned history:** Monthly `auditstream.changes` partitions three months ahead plus a `DEFAULT` partition.

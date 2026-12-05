@@ -6,7 +6,7 @@ order: 6
 eyebrow: OPERATE · CLI REFERENCE
 ---
 
-The static `auditstream` v0.2.6 CLI handles migrations, drift checks, history, and `xid8` exports — data writes to stdout; logs and diagnostics write to stderr.
+The static `auditstream` v0.2.7 CLI handles migrations, drift checks, history, and `xid8` exports — data writes to stdout; logs and diagnostics write to stderr.
 
 ## Global options
 
@@ -22,7 +22,7 @@ The static `auditstream` v0.2.6 CLI handles migrations, drift checks, history, a
 
 ### init
 
-Introspects tables, validates `--exclude` columns, writes idempotent migrations (`prisma`, `drizzle`, `sql`), and updates `auditstream.toml` without storing secrets:
+Introspects tables, validates `--exclude` columns, writes idempotent migrations (`prisma`, `drizzle`, `sql`, or `alembic` for an Alembic revision), and updates `auditstream.toml` without storing secrets:
 
 ```bash
 auditstream init \
@@ -33,7 +33,7 @@ auditstream init \
   --app-role app_user
 ```
 
-`--app-role` (repeatable) adds to `capture.app_roles`: the migration lets the role read the history and call `log_event()`. Use `--dry-run` to preview SQL on stdout, or `--out <dir>` to override default migration folders (`prisma/migrations`, `drizzle`, `migrations`).
+`--app-role` (repeatable) adds to `capture.app_roles`: the migration lets the role read the history and call `log_event()`. Use `--dry-run` to preview SQL on stdout, or `--out <dir>` to override default migration folders (`prisma/migrations`, `drizzle`, `migrations`, and for `alembic` the versions directory that `alembic.ini` names). Without `--migrations`, `init` detects the format from `prisma/`, `drizzle/`, `alembic.ini` (or Flask-Migrate's `migrations/alembic.ini`) and `migrations/`; see the [`init` reference](https://github.com/auditstream/auditstream/blob/main/docs/reference/cli/init.md#migration-layout-autodetection).
 
 ### status
 
@@ -75,16 +75,16 @@ auditstream verify --format json
 auditstream verify --fix
 ```
 
-Schedule in GitHub Actions using the reusable subpath action (verifies SHA-256 before extraction — pin both the action ref `>= auditstream-v0.2.6` or full commit SHA and `version`, and pass optional `sha256` from `sha256.sum` using the `-musl` archive on Linux):
+Schedule in GitHub Actions using the reusable subpath action (verifies SHA-256 before extraction — pin both the action ref `>= auditstream-v0.2.7` or full commit SHA and `version`, and pass optional `sha256` from `sha256.sum` using the `-musl` archive on Linux):
 
 ```yaml
 - uses: actions/checkout@v4
   with:
     persist-credentials: false
 
-- uses: auditstream/auditstream/actions/setup@auditstream-v0.2.6
+- uses: auditstream/auditstream/actions/setup@auditstream-v0.2.7
   with:
-    version: "0.2.6"
+    version: "0.2.7"
 
 - name: Verify PostgreSQL audit trail health
   env:

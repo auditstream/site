@@ -16,10 +16,10 @@ Auditstream ships in small, serial milestones — stabilizing PostgreSQL capture
 
 | Milestone | Focus | Key capabilities |
 | :--- | :--- | :--- |
-| **`v0.2`** (released) | Hardening &amp; DX | Engine and security hardening, terminal `history --diff`, decoupled JS driver wrappers, reusable CI action |
+| **`v0.2`** (released) | Hardening &amp; DX | Engine and security hardening, terminal `history --diff`, decoupled JS driver wrappers, reusable CI action, Alembic revisions |
 | **`v0.3`** | Retention &amp; AI-native | Commit-safe `auditstream prune`, `drain-default`, `pg_cron` guide, and agentic attribution in the spec (`traceId`/`spanId`, `audit.delegate()`) |
 | **`v0.3`** | Immutable archiving | Extended redaction, `.jsonl.zst` compression, S3 Object Lock (`COMPLIANCE`) &amp; Cloudflare R2 sinks, signed manifests, offline `verify-export` |
-| **`v0.4`** | Python &amp; SIEM | Native Python SDK (`auditstream-python`) with Alembic/Django migrations, OCSF mapping, and hardened HTTP/SIEM export |
+| **`v0.4`** | Python &amp; SIEM | Native Python SDK (`auditstream-python`) with Django migrations, OCSF mapping, and hardened HTTP/SIEM export |
 | **`v0.5 → v1.0`** | Production maturity | Zero-downtime schema upgrades, chaos testing, Helm/K8s manifests, OpenSSF Best Practices, and `spec v1.0` freeze |
 
 ## Milestones
@@ -27,7 +27,7 @@ Auditstream ships in small, serial milestones — stabilizing PostgreSQL capture
 ### v0.2 (released): Hardening and developer experience
 
 - **Engine and security hardening:** Stricter `auditstream verify` coverage (including `log_event()`, object ownership/ACLs across child partitions, rules/triggers/RLS, and excluded-column drift), one owner role per database, partition row movement recorded as one event, function-hash tracking with migration refreshes, `lock_timeout` guards, safe trigger handling for non-equality column types (`json`, `xml`, `point`, PostGIS, `citext`), failover/PITR cursor validation with boundary anchors, JSON operational telemetry, and strict actor/context validation with restrictive file and credential handling.
-- **First-10-minute DX:** Field-by-field terminal diffs (`auditstream history --diff`), configured `history` redaction (`--redact`, `--unredacted`, `--omit-payload`), complete terminal control-character sanitization, improved `init` ergonomics, and decoupled PostgreSQL driver wrappers (`wrapPgPool`, `wrapPostgresJs`, `wrapNeonHttp`) free of mandatory ORM peer dependencies.
+- **First-10-minute DX:** Field-by-field terminal diffs (`auditstream history --diff`), configured `history` redaction (`--redact`, `--unredacted`, `--omit-payload`), complete terminal control-character sanitization, improved `init` ergonomics, Alembic revisions from `init --migrations alembic` (CLI 0.2.7, detected from `alembic.ini`), and decoupled PostgreSQL driver wrappers (`wrapPgPool`, `wrapPostgresJs`, `wrapNeonHttp`) free of mandatory ORM peer dependencies.
 - **CI packaging and local onboarding:** Reusable GitHub Action for `auditstream verify` in CI and single-command `docker-compose` examples. **Prisma 8** waits for its stable release ([`auditstream-js#140`](https://github.com/auditstream/auditstream-js/issues/140)).
 
 ### v0.3: Partition retention and agentic attribution
@@ -44,7 +44,7 @@ Tracked under [`auditstream#112`](https://github.com/auditstream/auditstream/iss
 
 ### v0.4: Python SDK and SIEM export
 
-- **Native Python SDK (`auditstream-python`, [`auditstream#285`](https://github.com/auditstream/auditstream/issues/285)):** Single PyPI package (`auditstream`) with optional framework extras (`sqlalchemy`, `fastapi`, `django`) built on `contextvars` and `audit.delegate()`. Uses trailing SQL comments as the default pooler-safe transport (`psycopg` 3 and `asyncpg`), with an optional write-only lazy `set_config` / `SET LOCAL` mode, AI framework helpers (LangGraph / PydanticAI), and `--migrations alembic` / `django` support in the CLI.
+- **Native Python SDK (`auditstream-python`, [`auditstream#285`](https://github.com/auditstream/auditstream/issues/285)):** Single PyPI package (`auditstream`) with optional framework extras (`sqlalchemy`, `fastapi`, `django`) built on `contextvars` and `audit.delegate()`. Uses trailing SQL comments as the default pooler-safe transport (`psycopg` 3 and `asyncpg`), with an optional write-only lazy `set_config` / `SET LOCAL` mode, AI framework helpers (LangGraph / PydanticAI), and `--migrations django` support in the CLI (`--migrations alembic` shipped in CLI 0.2.7).
 - **OCSF mapping and SIEM / webhook sink ([`auditstream#286`](https://github.com/auditstream/auditstream/issues/286)):** Pure `Event -> OCSF` mapping in `auditstream-core` paired with a hardened HTTP/HTTPS sink (native API-key auth for Datadog, Splunk HEC, and Elastic; signed HMAC webhooks for custom targets), dial-time anti-SSRF DNS pinning, private VPC CIDR allowlisting, post-redaction DLQ handling, and explicit remote checkpointing for stateless fan-out.
 
 ### v0.5 to v1.0: Upgrades, resilience, and contract freeze
