@@ -6,7 +6,7 @@ order: 6
 eyebrow: OPERATE · CLI REFERENCE
 ---
 
-The static `auditstream` v0.2.7 CLI handles migrations, drift checks, history, and `xid8` exports — data writes to stdout; logs and diagnostics write to stderr.
+The static `auditstream` v0.2.8 CLI handles migrations, drift checks, history, and `xid8` exports — data writes to stdout; logs and diagnostics write to stderr.
 
 ## Global options
 
@@ -75,16 +75,16 @@ auditstream verify --format json
 auditstream verify --fix
 ```
 
-Schedule in GitHub Actions using the reusable subpath action (verifies SHA-256 before extraction — pin both the action ref `>= auditstream-v0.2.7` or full commit SHA and `version`, and pass optional `sha256` from `sha256.sum` using the `-musl` archive on Linux):
+Schedule in GitHub Actions using the reusable subpath action (verifies SHA-256 before extraction — pin both the action ref `>= auditstream-v0.2.8` or full commit SHA and `version`, and pass optional `sha256` from `sha256.sum` using the `-musl` archive on Linux):
 
 ```yaml
 - uses: actions/checkout@v4
   with:
     persist-credentials: false
 
-- uses: auditstream/auditstream/actions/setup@auditstream-v0.2.7
+- uses: auditstream/auditstream/actions/setup@auditstream-v0.2.8
   with:
-    version: "0.2.7"
+    version: "0.2.8"
 
 - name: Verify PostgreSQL audit trail health
   env:
