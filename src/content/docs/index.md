@@ -7,8 +7,8 @@ eyebrow: GET STARTED · OVERVIEW
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.7</span>
-  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.2</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.8</span>
+  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.3</span>
 </div>
 
 <div class="docs-steps">
@@ -35,7 +35,7 @@ eyebrow: GET STARTED · OVERVIEW
 | :--- | :--- | :--- |
 | **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 (verified 15.20–19.0) and PgBouncer 1.26 in CI; Neon and Supabase once, with 0.2.3 ([Cloud & Security](/docs/cloud-and-security/)) |
 | **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL is the only engine |
-| **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` v0.7.2 for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
+| **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` v0.7.3 for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
 | **Python&nbsp;SDK** | [Planned](https://github.com/auditstream/auditstream/issues/285) | No native SDK yet — works today via `psycopg` and SQL comments |
 | **Plain&nbsp;SQL** | **Supported** | Any language or driver (Go, Ruby, Java, `psql`) via SQL comments or `set_config` |
 
@@ -50,7 +50,7 @@ eyebrow: GET STARTED · OVERVIEW
   <a class="docs-card" href="/docs/typescript/">
     <div class="docs-card-tag">SDKs &amp; Languages</div>
     <div class="docs-card-title">TypeScript</div>
-    <div class="docs-card-desc">Use @auditstream/* v0.7.2 with Prisma 7, Drizzle, Next.js 16, Hono, and Express.</div>
+    <div class="docs-card-desc">Use @auditstream/* v0.7.3 with Prisma 7, Drizzle, Next.js 16, Hono, and Express.</div>
   </a>
   <a class="docs-card" href="/docs/python/">
     <div class="docs-card-tag">SDKs &amp; Languages</div>
