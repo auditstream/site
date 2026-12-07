@@ -7,7 +7,7 @@ eyebrow: SDKS & LANGUAGES · PYTHON
 ---
 
 <div class="docs-callout-info">
-  <strong>No native Python SDK yet:</strong> Dedicated integrations for SQLAlchemy, FastAPI, LangGraph/PydanticAI, and Django are planned and not released yet. Because capture runs inside PostgreSQL triggers, you can attribute writes from <code>psycopg</code> today using only Python's standard library.
+  <strong>No native Python SDK yet:</strong> Dedicated integrations for SQLAlchemy, Flask, FastAPI, LangGraph/PydanticAI, and Django are planned and not released yet. Because capture runs inside PostgreSQL triggers, you can attribute writes from <code>psycopg</code> today using only Python's standard library.
 </div>
 
 ## Planned Python SDK
@@ -15,8 +15,11 @@ eyebrow: SDKS & LANGUAGES · PYTHON
 Tracked under [`auditstream#285`](https://github.com/auditstream/auditstream/issues/285). The planned SDK mirrors the [TypeScript SDK](/docs/typescript/) thin-adapter design: zero capture logic in Python, `contextvars.ContextVar` isolation, and automatic SQL comment tagging.
 
 - **Core (`auditstream`):** `with audit.as_(actor):` / `async with` scope manager, `audit.delegate()`, plus `audit.log()`, `audit.history()`, and `audit.query()`.
-- **SQLAlchemy, `psycopg` 3 &amp; `asyncpg`:** Trailing SQL comment tagging by default (pooler-safe across PgBouncer, Neon, and Supavisor), plus Django migration support in the CLI (Alembic revisions ship in the CLI since 0.2.7).
+- **SQLAlchemy, `psycopg` 3, `psycopg2` &amp; `asyncpg`:** Trailing SQL comment tagging by default (pooler-safe across PgBouncer, Neon, and Supavisor), plus Django migration support in the CLI (Alembic revisions ship in the CLI since 0.2.7).
+- **Flask:** Request lifecycle integration with Flask-SQLAlchemy and Flask-Migrate, attaching the authenticated user to every query of the request.
 - **FastAPI, LangGraph/PydanticAI &amp; Django:** Request and agent lifecycle integrations attaching authenticated user and AI agent actors across queries and background tasks.
+
+Integrations ship one at a time, in this order: the core package and conformance; SQLAlchemy 2.x on `psycopg` 3 and `psycopg2`; Flask; async SQLAlchemy on `asyncpg` with FastAPI; Django; then the LangGraph and PydanticAI helpers. Each starts only after the previous one passes the stability gate of [`auditstream#285`](https://github.com/auditstream/auditstream/issues/285).
 
 See the [Roadmap](/docs/roadmap/#v04-python-sdk-and-siem-export) for sequencing, or request a framework on [GitHub Discussions](https://github.com/auditstream/auditstream/discussions).
 
