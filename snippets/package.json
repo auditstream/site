@@ -8,9 +8,9 @@
     "run-all": "node run.mjs"
   },
   "dependencies": {
-    "@auditstream/drizzle": "0.7.4",
-    "@auditstream/node": "0.7.4",
-    "@auditstream/prisma": "0.7.4",
+    "@auditstream/drizzle": "0.7.5",
+    "@auditstream/node": "0.7.5",
+    "@auditstream/prisma": "0.7.5",
     "@neondatabase/serverless": "1.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
