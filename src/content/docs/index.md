@@ -9,6 +9,7 @@ eyebrow: GET STARTED · OVERVIEW
 <div class="docs-meta-pills" aria-label="Current releases">
   <span class="docs-meta-pill"><strong>CLI</strong> v0.2.9</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.3</span>
+  <span class="docs-meta-pill"><strong>Python SDK</strong> v0.1.0</span>
 </div>
 
 <div class="docs-steps">
@@ -36,7 +37,7 @@ eyebrow: GET STARTED · OVERVIEW
 | **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 (verified 15.20–19.0) and PgBouncer 1.26 in CI; Neon and Supabase once, with 0.2.3 ([Cloud & Security](/docs/cloud-and-security/)) |
 | **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL is the only engine |
 | **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` v0.7.3 for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
-| **Python&nbsp;SDK** | [Planned](https://github.com/auditstream/auditstream/issues/285) | No native SDK yet — works today via `psycopg` and SQL comments |
+| **Python&nbsp;SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1, Flask |
 | **Plain&nbsp;SQL** | **Supported** | Any language or driver (Go, Ruby, Java, `psql`) via SQL comments or `set_config` |
 
 ## Choose your path
@@ -55,7 +56,7 @@ eyebrow: GET STARTED · OVERVIEW
   <a class="docs-card" href="/docs/python/">
     <div class="docs-card-tag">SDKs &amp; Languages</div>
     <div class="docs-card-title">Python</div>
-    <div class="docs-card-desc">No native SDK yet — attribute database writes from psycopg today; native Python SDK planned.</div>
+    <div class="docs-card-desc"><code>auditstream-sdk</code> for psycopg 3, psycopg2, SQLAlchemy and Flask, or the standard library from any driver.</div>
   </a>
   <a class="docs-card" href="/docs/plain-sql/">
     <div class="docs-card-tag">SDKs &amp; Languages</div>

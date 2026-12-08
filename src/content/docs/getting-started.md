@@ -9,6 +9,7 @@ eyebrow: GET STARTED · QUICKSTART
 <div class="docs-meta-pills" aria-label="Current releases">
   <span class="docs-meta-pill"><strong>CLI</strong> v0.2.9</span>
   <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.3</span>
+  <span class="docs-meta-pill"><strong>Python SDK</strong> v0.1.0</span>
 </div>
 
 ## 1. Install the CLI
@@ -218,5 +219,5 @@ auditstream export \
 | **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.7.3`) |
 | **Prisma** | **7.1+ (`7.x`)** | Official SQL comments plugin; Prisma 6 unsupported |
 | **Drizzle** | **0.45.2+ and 1.0 release candidates** | `auditComment()` on 1.0; `/pg`, `/postgres-js`, `/neon-http` on both; in CI on the oldest and the newest of each |
-| **Python SDK** | [Planned](https://github.com/auditstream/auditstream/issues/285) | No native SDK yet — attribute writes via `psycopg` today ([Python](/docs/python/)) |
+| **Python SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1, Flask ([Python](/docs/python/)) |
 | **Runtimes** | Node, Bun, Deno, Workers | `AsyncLocalStorage.run()` only (Workers: `nodejs_als` or compat ≥ 2026-08-04) |

@@ -29,6 +29,8 @@ const snippets = {
   "python-1": agent,
   "python-2": "user:usr_42",
   "python-3": [agent, "invoice.exported"],
+  "python-4": agent,
+  "python-5": "user:usr_42",
 };
 // These need a service that CI does not have, or export what the snippets above use.
 const notRun = ["typescript-drizzle-2", "lib/activity", "lib/audit"];
