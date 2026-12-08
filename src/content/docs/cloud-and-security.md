@@ -1,66 +1,29 @@
 ---
-title: Cloud, Poolers & Security
-description: Production guidance for PgBouncer, Neon, Supabase, RDS Proxy, Prisma Accelerate, least-privilege roles, and supply-chain security verification.
+title: Cloud & Poolers
+description: Run Auditstream behind PgBouncer, the Neon pooler, Supabase Supavisor and other connection poolers.
 section: Operate
 order: 7
-eyebrow: OPERATE · CLOUD & SECURITY
+eyebrow: OPERATE · CLOUD & POOLERS
 ---
 
-Run Auditstream on PostgreSQL 15–19 with zero sidecars or replication slots across managed clouds, poolers, and least-privilege roles.
+Auditstream needs no sidecar and no replication slot. Apply migrations and run `auditstream verify --fix` on a direct connection, not through the pooler. Keep application traffic on the pooler.
 
 ## Connection poolers
 
-Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** connection; keep application traffic on your pooler.
-
-| Platform | Transport | Operational notes |
+| Platform | Transport | Status |
 | :--- | :--- | :--- |
-| **PgBouncer 1.26** (transaction) | Trailing SQL comment | In CI on PostgreSQL 15–19. Stress test: **{{bench.pooledTx}} transactions, 0 failed, 0 leaks** ([Benchmarks](/docs/evidence/#pgbouncer-126)). |
-| **Neon** | Trailing SQL comment | Tested with the cloud pooler suite: **0 failed, 0 leaks** ([Benchmarks](/docs/evidence/#cloud-pooler-matrix)). Non-superuser `CREATEROLE` migrations create the owner role automatically on PostgreSQL 16+. |
-| **Supabase** | Comment or JWT fallback | Supavisor in transaction mode: **0 failed, 0 leaks** with the pooler suite ([Benchmarks](/docs/evidence/#cloud-pooler-matrix)). Named prepared statements fail on Supavisor with and without Auditstream. Without comment/`set_config`, falls back to `request.jwt.claims` `sub` (`actor_source = 'jwt'`). |
-| **AWS RDS Proxy** | Trailing SQL comment | **Not tested.** [AWS documents](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) that `set_config(..., true)` pins the session and names no rule about comments for PostgreSQL. A statement over 16 KB pins it in any case. |
-| **Prisma Accelerate** | `auditTransaction()` (`set_config`) | **Not tested.** [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, not whether comments reach the database. |
+| **PgBouncer 1.26**, transaction mode | SQL comment or `set_config` | Tested in CI on PostgreSQL 15–19 |
+| **Neon** pooler | SQL comment or `set_config` | Tested |
+| **Supabase Supavisor**, transaction mode | SQL comment, `set_config` or the JWT `sub` | Tested; named prepared statements fail with or without Auditstream |
+| **AWS RDS Proxy** | SQL comment | Not tested; `set_config` [pins the session](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) |
 
-> **Engines not supported:** **MySQL** is [demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated); **Aurora DSQL** [has no triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-unsupported-features.html); **CockroachDB** is not tested and [has no `TRUNCATE` triggers](https://www.cockroachlabs.com/docs/stable/triggers#known-limitations).
+The results and raw outputs are on [Benchmarks & Limits](/docs/evidence/#poolers-and-postgresql-versions).
 
-## Tamper resistance
+- **`set_config` must be transaction-local:** Call `set_config('auditstream.actor', <json>, true)` inside a transaction. With `false`, the actor stays on the pooled connection and leaks into other requests.
+- **Supabase:** When the app sends no actor, Auditstream records the `sub` of `request.jwt.claims` (`actor_source = 'jwt'`), so requests through PostgREST and the Supabase clients name the user ([guide](https://github.com/auditstream/auditstream/blob/main/docs/how-to/run-on-neon-and-supabase.md#supabase-jwt-fallback)).
+- **Neon and other managed services:** On PostgreSQL 16 and later, a migration role without superuser but with `CREATEROLE` creates the owner role itself.
+- **Not supported:** MySQL ([roadmap](/docs/roadmap/#out-of-scope-and-demand-gated)). Aurora DSQL and CockroachDB are in [Limits](/docs/evidence/#limits).
 
-Separating ownership of the history from runtime roles keeps compromised credentials of a least-privilege application role from altering it. The role must not be a superuser, hold `CREATEROLE`, own audited tables or be a member of the owner role:
+## Roles
 
-- **Dedicated `NOLOGIN` owner per database:** a role derived from the database name (or set in `capture.owner_role`) owns the schema, `auditstream.changes`, partitions, and capture functions; nobody logs in as it.
-- **Hardened `SECURITY DEFINER`:** Triggers, `resolve_actor()`, and `log_event()` run as the owner role with `SET search_path = pg_catalog, pg_temp`.
-- **SELECT-only app role:** List it in `capture.app_roles` and `init` grants history reads and `log_event` execution — never INSERT, UPDATE, DELETE, or TRUNCATE on `auditstream.changes`. Every migration revokes the privileges of roles that are not listed. The grants are:
-
-```sql
-GRANT USAGE ON SCHEMA auditstream TO app_user;
-GRANT SELECT ON auditstream.changes TO app_user;
-GRANT EXECUTE ON FUNCTION auditstream.log_event(text, jsonb, jsonb)
-  TO app_user;
-```
-
-Capture triggers still fire on audited writes, `history` and `export` work, and direct writes to `auditstream.changes` fail with **`ERROR 42501`** (permission denied).
-
-> **Honest security boundary:** Superusers, owners of audited tables, roles that can act as the owner role, and privileged sessions running `session_replication_role = replica` or `DISABLE TRIGGER` can bypass capture. Keep migration and superuser credentials out of app runtimes and run [`auditstream verify`](/docs/cli/#verify) in CI/cron to catch drift immediately.
-
-### Why external chained manifests instead of in-DB row hashes
-
-Auditstream intentionally does **not** build per-row hot-path hash chains or in-database seals ([ADR-0009](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0009-no-ui-package-or-in-db-partition-sealing.md)):
-
-- **Same trust domain:** Any superuser or owner role administrator who can alter `auditstream.changes` can also recompute every downstream in-DB hash or seal in one transaction, leaving `0` broken links — cryptographic tamper-evidence only starts once a digest crosses an independent trust boundary.
-- **Hot-path contention and deadlocks:** Serializing a single chain head under PostgreSQL MVCC collapsed audited write throughput by **61×–152×** and triggered `40P01` deadlocks on deadlock-free SQL in live PostgreSQL 17.12 and 19.0 benchmarks.
-- **Breaks retention and privacy workflows:** Row hash chains spanning stored partitions break on routine monthly `DROP TABLE changes_YYYY_MM` retention drops and conflict with LGPD/GDPR data minimization.
-
-Instead, native cryptographic tamper-evidence is planned out-of-band in **v0.3** via immutable WORM storage (such as S3 Object Lock Compliance Mode) paired with CloudTrail-style **chained signed manifests** (`prev_manifest_sha256`, monotonic `chain_seq`, contiguous `(xact_id, id)` bounds, and external Ed25519/ES256 or KMS signatures) and offline verification ([`auditstream#112`](https://github.com/auditstream/auditstream/issues/112) · [Roadmap](/docs/roadmap/#v03-immutable-archiving-and-verification)). Today, you can ship incremental `auditstream export` batches to your own WORM bucket on a short cadence (`10–60 s`) and export `pgAudit` (`ddl, role, misc_set`) off-host to bound the export-lag window (`Δt_export`) and privileged bypass visibility.
-
-## Supply-chain security
-
-The engine and the JS SDK run these checks. Each link opens the current result:
-
-| Check | What it covers | Current result |
-| :--- | :--- | :--- |
-| **SonarCloud** | Bugs, vulnerabilities, code smells and line coverage | [Engine](https://sonarcloud.io/project/overview?id=auditstream_auditstream) · [JS&nbsp;SDK](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
-| **CodeQL (Rust & TS)** | Code scanning of the engine and the adapters | [Engine](https://github.com/auditstream/auditstream/actions/workflows/github-code-scanning/codeql) · [JS&nbsp;SDK](https://github.com/auditstream/auditstream-js/actions/workflows/github-code-scanning/codeql) |
-| **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/main/Cargo.toml) |
-| **OpenSSF Scorecard** | Supply-chain practices: pinned dependencies, branch protection, token permissions, signed releases | [Engine](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream) · [JS&nbsp;SDK](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
-| **Provenance & Docker** | SLSA Build Attestations, multi-arch (`amd64`/`arm64`) `distroless/static-debian12:nonroot` pinned by SHA-256 (`USER nonroot:nonroot`), npm Sigstore provenance | [Attestations](https://github.com/auditstream/auditstream/attestations) |
-
-> **Vulnerability disclosure:** Report security issues privately via [SECURITY.md](https://github.com/auditstream/auditstream/security/policy) (`security@auditstream.dev`, 3-business-day acknowledgment target).
+The application connects with its own role, listed in `capture.app_roles`. That role must not be a superuser, hold `CREATEROLE`, own an audited table or be a member of the owner role. [Security](/docs/security/) says what the role can do, and what PostgreSQL does not guarantee.

@@ -147,4 +147,4 @@ Verified against live PostgreSQL concurrency tests:
 
 ## Hot-path caching
 
-`audit.as()` deeply freezes each `AuditScope` and caches encoded tags in a `WeakMap` (mutable scopes are never cached), while `isTagged()` runs an O(1) tail scan. On Node v26.12.0, `tagSql()` takes **71 ns** with the cached tag and 1,026 ns without it ([Benchmarks & Limits](/docs/evidence/#adapter-micro-benchmarks)).
+`audit.as()` deeply freezes each `AuditScope` and caches encoded tags in a `WeakMap` (mutable scopes are never cached), while `isTagged()` runs an O(1) tail scan. On Node v26.12.0, `tagSql()` takes **71 ns** with the cached tag and 1,026 ns without it ([SDK benchmarks](https://github.com/auditstream/auditstream-js/tree/main/bench/results)).

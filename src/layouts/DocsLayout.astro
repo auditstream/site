@@ -612,6 +612,11 @@ function docHref(id: string) {
     scroll-margin-top: 5rem;
   }
 
+  /* An empty <div id> that keeps an old link working after its heading was renamed. */
+  .prose :global(.anchor-alias) {
+    scroll-margin-top: 5rem;
+  }
+
   .prose :global(.heading-anchor) {
     display: inline-block;
     margin-left: 0.45rem;
