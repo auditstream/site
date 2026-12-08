@@ -1,23 +1,20 @@
 ---
 title: How Capture Works
 description: Hybrid PostgreSQL triggers, four-step actor resolution, monthly-partitioned history schema, commit-safe xid8 cursors, and triggers vs. logical replication.
-section: Reference
-order: 8
-eyebrow: REFERENCE · HOW CAPTURE WORKS
 ---
 
 Generated PostgreSQL triggers record row changes into monthly-partitioned `auditstream.changes` — with zero sidecars, no `wal_level = logical`, and no replication slots.
 
 ## Trigger strategy
 
-- **Statement-level INSERT & DELETE:** Transition tables resolve the actor once per statement: bulk `INSERT` and `DELETE` reach **{{bench.bulkInsert}}** and **{{bench.bulkDelete}}** ([Benchmarks](/docs/evidence/)).
-- **Row-level UPDATE:** No-ops write no row. Capture takes **{{bench.cpuLoss}}** of the single-row throughput when the CPU is the limit, and little when commits wait for the disk ([Benchmarks](/docs/evidence/)). Single-statement bulk UPDATEs run at **{{bench.bulkUpdate}}** because transition tables cannot correlate changed primary keys.
+- **Statement-level INSERT & DELETE:** Transition tables resolve the actor once per statement: bulk `INSERT` and `DELETE` reach **{{bench.bulkInsert}}** and **{{bench.bulkDelete}}** ([Benchmarks](/docs/benchmarks/)).
+- **Row-level UPDATE:** No-ops write no row. Capture takes **{{bench.cpuLoss}}** of the single-row throughput when the CPU is the limit, and little when commits wait for the disk ([Benchmarks](/docs/benchmarks/)). Single-statement bulk UPDATEs run at **{{bench.bulkUpdate}}** because transition tables cannot correlate changed primary keys.
 - **Statement-level TRUNCATE:** `AFTER TRUNCATE FOR EACH STATEMENT` records the truncated table and actor.
 - **Excluded columns:** Columns like `password_hash` are stripped before storing `before`/`after`; updates touching only excluded columns write no row, but the trigger still runs.
 
 ## Actor resolution order
 
-Inside every trigger, PostgreSQL resolves the acting identity in strict precedence ([Wire Format & Spec](/docs/contract/)):
+Inside every trigger, PostgreSQL resolves the acting identity in strict precedence ([Wire Format & Spec](/docs/wire-format/)):
 
 1. `nullif(current_setting('auditstream.actor', true), '')` — transaction-local `set_config(..., true)`.
 2. Trailing `/*auditstream='<base64url>'*/` in `right(current_query(), 4096)` — read with string functions and one character-class check, validating ≤ 683 chars / ≤ 512 bytes. When the comment is a `sqlcommenter` list that holds the pair, the list is parsed with regular expressions, in time linear in its length.
@@ -28,7 +25,7 @@ Inside every trigger, PostgreSQL resolves the acting identity in strict preceden
 
 ## Indexing & hot paths
 
-- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). A lookup as `auditstream history` sends it takes **{{bench.lookup}}** in 500,000 events ([Benchmarks](/docs/evidence/#history-at-500000-events)).
+- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). A lookup as `auditstream history` sends it takes **{{bench.lookup}}** in 500,000 events ([Benchmarks](/docs/benchmarks/#history-at-500000-events)).
 - **Fast single-column PK path:** `capture()` builds single-column PKs via `jsonb_build_object(...)`, skips empty exclusion lists, and exits excluded-only UPDATE no-ops before calling `resolve_actor()`.
 
 ## History table

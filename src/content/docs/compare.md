@@ -1,9 +1,6 @@
 ---
 title: Comparisons
 description: When to pick another tool, when Auditstream is not a fit, and how it compares with pgAudit, CDC, temporal tables, ORM history libraries and hosted audit logs.
-section: Reference
-order: 11
-eyebrow: REFERENCE · COMPARISONS
 ---
 
 Auditstream records row changes with PostgreSQL triggers, in the transaction that writes them, with the user or AI agent that your application names.
@@ -45,4 +42,4 @@ Sources: the links above, [supa_audit](https://github.com/supabase/supa_audit) a
 
 ## Performance
 
-Capture runs in your write transaction, as supa_audit, temporal_tables and your own triggers do. Debezium and Bemi read the changes from the WAL instead, ORM libraries write from your app, and WorkOS is a hosted API. When commits wait for the disk, the wait hides the cost. When the CPU is the limit, single-row writes lose {{bench.cpuLoss}} of their throughput, and a single-statement bulk UPDATE runs at {{bench.bulkUpdate}}. Method and raw outputs: [Benchmarks & Limits](/docs/evidence/).
+Capture runs in your write transaction, as supa_audit, temporal_tables and your own triggers do. Debezium and Bemi read the changes from the WAL instead, ORM libraries write from your app, and WorkOS is a hosted API. When commits wait for the disk, the wait hides the cost. When the CPU is the limit, single-row writes lose {{bench.cpuLoss}} of their throughput, and a single-statement bulk UPDATE runs at {{bench.bulkUpdate}}. Method and raw outputs: [Benchmarks & Limits](/docs/benchmarks/).

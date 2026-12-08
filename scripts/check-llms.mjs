@@ -1,5 +1,6 @@
 // Checks the generated llms.txt and llms-full.txt after `pnpm build`.
 import { readFileSync, readdirSync } from "node:fs";
+import { SIDEBAR, docHref } from "../src/data/nav.ts";
 
 const problems = [];
 const check = (ok, message) => ok || problems.push(message);
@@ -14,8 +15,18 @@ for (const page of pages) {
   check(index.includes(`](${page}): `), `llms.txt does not list ${page}`);
   check(full.includes(`\nSource: ${page}\n`), `llms-full.txt does not have ${page}`);
 }
-for (const heading of ["Get Started", "SDKs & Languages", "Operate", "Reference"]) {
-  check(index.includes(`\n## ${heading}\n`), `llms.txt has no section ${heading}`);
+// Each group of the sidebar (src/data/nav.ts) is a section of llms.txt that lists the pages of the group.
+const flatten = (page) => [page, ...(page.children ?? []).flatMap(flatten)];
+for (const group of SIDEBAR) {
+  const start = index.indexOf(`\n## ${group.title}\n`);
+  check(start >= 0, `llms.txt has no section ${group.title}`);
+  if (start < 0) continue;
+  const next = index.indexOf("\n## ", start + 1);
+  const section = index.slice(start, next < 0 ? undefined : next);
+  for (const page of group.pages.flatMap(flatten)) {
+    const link = `](https://auditstream.dev${docHref(page.slug)}): `;
+    check(section.includes(link), `llms.txt does not list ${docHref(page.slug)} under ${group.title}`);
+  }
 }
 
 const prose = full.replace(/^```[\s\S]*?^```$/gm, "").replace(/`[^`\n]+`/g, "");

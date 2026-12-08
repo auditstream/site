@@ -1,9 +1,6 @@
 ---
 title: Security
 description: What PostgreSQL enforces, what is not guaranteed, where personal data lives, and how the code is checked.
-section: Reference
-order: 7.5
-eyebrow: REFERENCE · SECURITY
 ---
 
 The history lives in the same PostgreSQL database as your data. This page says what that protects and what it does not; the [full security model](https://github.com/auditstream/auditstream/blob/main/docs/explanation/security-model.md) has the details and an operator checklist.

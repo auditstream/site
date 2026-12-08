@@ -1,22 +1,18 @@
-import { type CollectionEntry, getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
+import { docHref } from "../data/nav";
+import { type DocsNavPage, docsNav } from "./docs-nav";
 
 const SITE = "https://auditstream.dev";
-const SECTIONS = ["Get Started", "SDKs & Languages", "Operate", "Reference"] as const;
 
 type Doc = CollectionEntry<"docs">;
 
-export const url = (doc: Doc): string =>
-  doc.id === "index" ? `${SITE}/docs/` : `${SITE}/docs/${doc.id}/`;
+export const url = (doc: Doc): string => `${SITE}${docHref(doc.id)}`;
 
-/** The pages in the order of the sidebar, by section. */
+/** The pages in the order of the sidebar, by its groups in src/data/nav.ts; children follow their parent. */
 export async function docsBySection(): Promise<[string, Doc[]][]> {
-  const docs = await getCollection("docs");
-  return SECTIONS.map((section) => [
-    section,
-    docs
-      .filter((doc) => doc.data.section === section)
-      .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id)),
-  ]);
+  const { groups } = await docsNav();
+  const docs = (page: DocsNavPage): Doc[] => [page.doc, ...page.children.flatMap(docs)];
+  return groups.map((group) => [group.title, group.pages.flatMap(docs)]);
 }
 
 export const INTRO = `# Auditstream

@@ -1,9 +1,6 @@
 ---
 title: TypeScript
 description: ESM-only packages for Node.js, Prisma 7, Drizzle, Next.js 16, Hono, and Express — built around AsyncLocalStorage.run() with zero capture logic in JavaScript.
-section: SDKs & Languages
-order: 3
-eyebrow: SDKS & LANGUAGES · TYPESCRIPT
 ---
 
 [`auditstream-js`](https://github.com/auditstream/auditstream-js) ships three ESM-only packages: `@auditstream/node` manages actor scope while ORM and HTTP adapters forward it to PostgreSQL.
@@ -133,6 +130,7 @@ const page: AuditQueryPage = await audit.query(exec, query);
 // Pass page.nextCursor as `cursor` when page.hasMore is true
 ```
 
+> [!WARNING]
 > **Backend-only API:** `audit.query()` returns raw `HistoryEntry` rows with internal DB metadata (`db_user`, `xact_id`, `table_oid`, `actor_source`) and raw `before`/`after` payloads. Enforce auth and tenant checks on the server and project rows into an allowlisted DTO before sending to browsers — see the [Activity Feed (BFF) guide](/docs/typescript/activity-feed/) and [`examples/next-prisma`](https://github.com/auditstream/auditstream-js/tree/main/examples/next-prisma).
 
 ## Concurrency rules

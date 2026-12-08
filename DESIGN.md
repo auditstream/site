@@ -212,7 +212,7 @@ Every foreground/background pair — including muted labels (`#5b6676`), syntax 
 ### Named Rules
 **The Dual-Theme Cohesion Rule.** Every route, code block, modal, table, and diagram adapts cleanly between Warm Architectural Paper (Light) and Forensic Ledger Obsidian (Dark) via semantic CSS tokens — never jarring single-section dark inversions or uncalibrated gray text.
 
-**The Channel Isolation Rule.** Cobalt is for identity and navigation; Committed Emerald is for verified persistence; Diff Vermilion is for removals and error markers. Never mix channels or apply semantic colors decoratively.
+**The Channel Isolation Rule.** Cobalt is for identity and navigation; Committed Emerald is for verified persistence; Diff Vermilion is for removals, error markers and warnings. Never mix channels or apply semantic colors decoratively.
 
 ## Typography
 
@@ -263,13 +263,15 @@ Surfaces remain completely flat at rest, separated by `1px` hairlines (`#e6e6df`
 
 ### Navigation & BrandMark
 - **BrandMark (`E4+ · Eco Duplo`):** Geometric `256×256` SVG emblem (`src/components/BrandMark.astro`) combining a leading Editorial Cobalt (`var(--accent)`) tilted crescent echo with a primary slate (`currentColor`) monolith cut by two parallel ledger slots (`fill-rule="evenodd"`), paired with `Auditstream` in header and footer lockups.
-- **Desktop:** Sticky translucent warm paper header (`rgba(250, 250, 248, 0.88)` + `backdrop-filter: blur(12px)`), `E4+ · Eco Duplo` BrandMark + `Auditstream` on left, strictly 4 links (`Docs`, `Benchmarks`, `Roadmap`, `GitHub ↗`) + `Search ⌘K` chip and theme toggle on right.
+- **Desktop:** Sticky translucent warm paper header (`rgba(250, 250, 248, 0.88)` + `backdrop-filter: blur(12px)`), `E4+ · Eco Duplo` BrandMark + `Auditstream` on left, strictly 4 links (`Docs`, `Compare`, `Benchmarks`, `GitHub ↗`, from `TOP_NAV` in `src/data/nav.ts`) + `Search ⌘K` chip and theme toggle on right. Status & roadmap, Security and the MIT License are in the footer.
 - **Mobile (`<= 768px`):** `44×44px` Search and Menu drawer controls with `Escape` and outside-click dismissal.
 
 ### Editorial Docs Components
-- **Meta Pills (`.docs-meta-pills` / `.docs-meta-pill`):** Quiet pill-shaped monospace metadata badges (`#ffffff` surface, `1px solid var(--rule)`, `0.75rem`) replacing dense release/status prose.
-- **Step Flow (`.docs-steps` / `.docs-step`):** Three-column (`>= 640px`) architectural step cards (`#ffffff` surface, `1px solid var(--rule)`, Editorial Cobalt monospace step index, `0.9375rem` title, `0.84375rem` description).
-- **Info Callout & Blockquotes (`.docs-callout-info`, `blockquote`):** Soft Editorial Cobalt notice banners (`--accent-soft` fill + `--accent-border`) for key status notes, paired with flat gallery-white (`#ffffff`) hairline-bordered blockquotes (`0.875rem`).
+- **Release line (`.docs-meta-pills` / `.docs-meta-pill`):** One line of monospace text separated by dots, no pills or borders; the versions come from `src/data/facts.json`.
+- **Step Flow (`.docs-steps` / `.docs-step`):** Three borderless columns (`>= 640px`) under one hairline rule, with an Editorial Cobalt monospace step index.
+- **Notes and warnings (`aside.docs-note`, from Markdown blockquotes):** A blockquote that opens with bold text becomes a note: a `2px` neutral rule on the left and a "Note" label, with no fill, border or radius. `> [!WARNING]` makes it a warning, with the rule, icon and label in Diff Vermilion; keep warnings for security and data-loss rules. Other blockquotes stay quotations, with a left rule only. These carry no box, so the rule against one-sided accent bars on rounded boxes does not apply.
+- **Tables:** Ruled, not boxed: a strong rule above and below, hairlines between rows, no header fill. At `640px` or less, a table of three or more columns shows each row as a card, the row header on top and each value next to its column label (`data-label`, added at build time).
+- **Fewer boxes:** At most one boxed element per screen. KPIs are a borderless stat row under rules; inline code is a faint tint with no border.
 
 ### AuditPulseVisual (Single Focal Micro-Motion)
 - **Structure:** Generous `960px` white focal card topped by an interactive 3-step button strip (`1. Tag query → 2. Trigger fires → 3. Diff recorded`) cycling Editorial Cobalt → Crisp Slate + emerald dot → Committed Emerald, containing two clean `#ffffff` DOM panes (`APPLICATION WRITE` and `auditstream.changes`, zero pane washes) joined by a crisp `112px` inline SVG vector bridge with separated two-layer cobalt/emerald packets and a soft Committed Emerald `DB Trigger` pill (mirroring the exact two-leg structure vertically in a `56px` SVG connector below `820px`).

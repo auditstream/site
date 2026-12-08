@@ -1,32 +1,16 @@
 ---
 // Instant client-side search modal powered by Pagefind (loaded lazily on first open — 0 KB until used)
-const CORE_SHORTCUTS = [
-  {
-    url: "/docs/getting-started/",
-    title: "Getting Started",
-    excerpt: "A one-minute demo, CLI install channels, and wiring your first application.",
-  },
-  {
-    url: "/docs/typescript/",
-    title: "TypeScript SDK",
-    excerpt: "Prisma 7, Drizzle 0.45 & 1.x, Next.js 16, Hono/Express middleware, and AsyncLocalStorage rules.",
-  },
-  {
-    url: "/docs/cli/",
-    title: "CLI & Day-2 Ops",
-    excerpt: "init, status, verify --fix, history, payload redaction, and commit-safe xid8 cursors.",
-  },
-  {
-    url: "/docs/cloud-and-security/",
-    title: "Cloud & Poolers",
-    excerpt: "PgBouncer, Neon, Supabase Supavisor, RDS Proxy, and the direct connection for migrations.",
-  },
-  {
-    url: "/docs/evidence/",
-    title: "Benchmarks & Limits",
-    excerpt: "Capture cost per row, 4.5M PgBouncer transactions, 500k-event lookups, and limits.",
-  },
-];
+import { QUICK_LINKS } from "../data/nav";
+import { docsNav } from "../lib/docs-nav";
+
+// Before the reader types, search offers the quick links of src/data/nav.ts, each with its page's description.
+const { pages } = await docsNav();
+const CORE_SHORTCUTS = QUICK_LINKS.map((slug) => {
+  const page = pages.find((p) => p.slug === slug);
+  if (!page) throw new Error(`QUICK_LINKS in src/data/nav.ts names "${slug}", which the sidebar does not list.`);
+  return { url: page.href, title: page.title, excerpt: page.doc.data.description };
+});
+const shortcutsStatus = `Quick links · ${CORE_SHORTCUTS.length} core docs`;
 ---
 
 <div
@@ -69,7 +53,7 @@ const CORE_SHORTCUTS = [
     </div>
 
     <div class="search-meta-bar">
-      <span id="search-status" aria-live="polite">Quick links · 5 core docs</span>
+      <span id="search-status" aria-live="polite">{shortcutsStatus}</span>
       <span>Pagefind</span>
     </div>
 
@@ -106,34 +90,6 @@ const CORE_SHORTCUTS = [
 </style>
 
 <script>
-  const CORE_SHORTCUTS = [
-    {
-      url: "/docs/getting-started/",
-      title: "Getting Started",
-      excerpt: "A one-minute demo, CLI install channels, and wiring your first application.",
-    },
-    {
-      url: "/docs/typescript/",
-      title: "TypeScript SDK",
-      excerpt: "Prisma 7, Drizzle 0.45 & 1.x, Next.js 16, Hono/Express middleware, and AsyncLocalStorage rules.",
-    },
-    {
-      url: "/docs/cli/",
-      title: "CLI & Day-2 Ops",
-      excerpt: "init, status, verify --fix, history, payload redaction, and commit-safe xid8 cursors.",
-    },
-    {
-      url: "/docs/cloud-and-security/",
-      title: "Cloud & Poolers",
-      excerpt: "PgBouncer, Neon, Supabase Supavisor, RDS Proxy, and the direct connection for migrations.",
-    },
-    {
-      url: "/docs/evidence/",
-      title: "Benchmarks & Limits",
-      excerpt: "Capture cost per row, 4.5M PgBouncer transactions, 500k-event lookups, and limits.",
-    },
-  ];
-
   const modal = document.getElementById("search-modal");
   const dialog = modal?.querySelector<HTMLElement>(".search-dialog");
   const input = document.getElementById("search-input") as HTMLInputElement | null;
@@ -142,6 +98,14 @@ const CORE_SHORTCUTS = [
   const statusEl = document.getElementById("search-status");
   const openBtn = document.getElementById("open-search");
   const closeBtn = document.getElementById("close-search");
+
+  // The quick links come rendered from src/data/nav.ts; keep them to show again when the query is cleared.
+  const CORE_SHORTCUTS = Array.from(resultsEl?.querySelectorAll<HTMLAnchorElement>(".search-hit") ?? []).map((a) => ({
+    url: a.getAttribute("href") ?? "",
+    title: a.querySelector(".search-hit-title")?.textContent ?? "",
+    excerpt: a.querySelector(".search-hit-excerpt")?.textContent ?? "",
+  }));
+  const SHORTCUTS_STATUS = statusEl?.textContent ?? "";
 
   let pagefind: any = null;
   let pagefindLoading = false;
@@ -215,7 +179,7 @@ const CORE_SHORTCUTS = [
   function showShortcuts() {
     hits = CORE_SHORTCUTS;
     activeIndex = 0;
-    renderHits("Quick links · 5 core docs", true);
+    renderHits(SHORTCUTS_STATUS, true);
   }
 
   function openModal() {

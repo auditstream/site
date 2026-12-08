@@ -104,6 +104,30 @@
   flex-shrink: 0;
 }
 
+/* One quiet generated line: license, maturity, latest release. */
+.hero-status {
+  margin: 0.95rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.hero-status-sep {
+  margin-inline: 0.55em;
+}
+
+.hero-status a {
+  color: var(--accent);
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+  transition: color var(--dur-quick) var(--ease-out);
+}
+
+.hero-status a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
 @media (max-width: 480px) {
   .install-chip {
     gap: 0.24rem;
@@ -174,9 +198,10 @@
   text-wrap: pretty;
 }
 
-.pillar-em {
-  color: var(--ink);
-  font-weight: 500;
+.pillar-link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
 }
 
 /* ----------------------------------------------------------------------------
@@ -203,6 +228,27 @@
 .code-lead {
   margin-top: 1.15rem;
   text-wrap: pretty;
+}
+
+/* Tabs that do not fit scroll sideways. The page script marks the side that hides a tab, and a fade shows it. */
+.landing-main .tabs[data-more-end] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+
+.landing-main .tabs[data-more-start] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 2rem), transparent);
+}
+
+/* The scrolling tablist clips anything outside it, so the focus ring sits inside the tab. */
+.landing-main .tab:focus-visible {
+  outline-offset: -2px;
+}
+
+.landing-main .tabs[data-more-start][data-more-end] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 2rem), transparent);
 }
 
 .text-links {
@@ -241,17 +287,10 @@
   gap: 2rem;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 860px) {
   .proof-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.25rem 2.5rem;
-  }
-}
-
-@media (min-width: 1120px) {
-  .proof-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(1.5rem, 2.6vw, 2.25rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.75rem, 3.2vw, 3rem);
   }
 }
 
@@ -287,10 +326,6 @@
   text-wrap: pretty;
 }
 
-.nowrap {
-  white-space: nowrap;
-}
-
 .proof-foot {
   margin-top: clamp(2rem, 3.5vw, 2.5rem);
   padding-top: 1.25rem;
@@ -316,16 +351,18 @@
 /* ----------------------------------------------------------------------------
    Block 5: 3-Step Quickstart & Minimal Light Footer
    ---------------------------------------------------------------------------- */
-.qs-shell {
-  max-width: 60rem;
-}
-
 .qs-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.85rem 1.5rem;
+}
+
+.qs-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.75rem;
 }
 
 .qs-frame {

@@ -1,7 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
 import BrandMark from "../components/BrandMark.astro";
+import { FOOTER } from "../data/nav";
+import { docsNav } from "../lib/docs-nav";
 
 interface Heading {
   depth: number;
@@ -12,46 +13,27 @@ interface Heading {
 interface Props {
   title: string;
   description: string;
-  eyebrow?: string;
   currentSlug: string;
   headings: Heading[];
 }
 
 const { title, description, currentSlug, headings } = Astro.props;
 
-const allDocs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
-const sectionOrder = ["Get Started", "SDKs & Languages", "Operate", "Reference"] as const;
-const grouped = sectionOrder
-  .map((sec) => {
-    const secItems = allDocs.filter((d) => d.data.section === sec);
-    const roots = secItems
-      .filter((d) => !d.data.parent)
-      .map((root) => ({
-        entry: root,
-        children: secItems.filter((d) => d.data.parent === root.id),
-      }));
-    return {
-      section: sec,
-      items: roots,
-    };
-  })
-  .filter((g) => g.items.length > 0);
-
-const currentIdx = allDocs.findIndex((d) => d.id === currentSlug);
-const prevDoc = currentIdx > 0 ? allDocs[currentIdx - 1] : null;
-const nextDoc = currentIdx >= 0 && currentIdx < allDocs.length - 1 ? allDocs[currentIdx + 1] : null;
+// The sidebar and the pager follow src/data/nav.ts, which fails the build when a page is missing from it.
+const { groups, pages } = await docsNav();
+const currentIdx = pages.findIndex((page) => page.slug === currentSlug);
+if (currentIdx < 0) throw new Error(`src/data/nav.ts does not list the page "${currentSlug}".`);
+const current = pages[currentIdx];
+const prevPage = pages[currentIdx - 1] ?? null;
+const nextPage = pages[currentIdx + 1] ?? null;
 
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
-
-function docHref(id: string) {
-  return id === "index" ? "/docs/" : `/docs/${id}/`;
-}
 ---
 
 <BaseLayout
   title={`${title} — Auditstream Docs`}
   description={description}
-  currentPath={docHref(currentSlug)}
+  currentPath={current.href}
   showProgress={true}
 >
   <div class="docs-frame docs-layout">
@@ -67,32 +49,29 @@ function docHref(id: string) {
           </span>
         </summary>
         <nav class="docs-sidebar-mobile-list" aria-label="Documentation sections">
-          {grouped.map((g) => (
+          {groups.map((group) => (
             <div class="docs-group">
-              <div class="docs-group-title">{g.section}</div>
+              <div class="docs-group-title">{group.title}</div>
               <ul>
-                {g.items.map(({ entry: item, children }) => {
-                  const hasActiveChild = children.some((c) => c.id === currentSlug);
+                {group.pages.map((page) => {
+                  const hasActiveChild = page.children.some((child) => child.slug === currentSlug);
                   return (
                     <li>
                       <a
-                        href={docHref(item.id)}
-                        aria-current={item.id === currentSlug ? "page" : undefined}
+                        href={page.href}
+                        aria-current={page.slug === currentSlug ? "page" : undefined}
                         class={hasActiveChild ? "is-ancestor" : undefined}
                       >
-                        <span>{item.data.title}</span>
-                        {item.data.badge && <span class="docs-nav-badge">{item.data.badge}</span>}
+                        <span>{page.title}</span>
+                        {page.doc.data.badge && <span class="docs-nav-badge">{page.doc.data.badge}</span>}
                       </a>
-                      {children.length > 0 && (
+                      {page.children.length > 0 && (
                         <ul class="docs-subnav">
-                          {children.map((child) => (
+                          {page.children.map((child) => (
                             <li>
-                              <a
-                                href={docHref(child.id)}
-                                aria-current={child.id === currentSlug ? "page" : undefined}
-                              >
-                                <span>{child.data.title}</span>
-                                {child.data.badge && <span class="docs-nav-badge">{child.data.badge}</span>}
+                              <a href={child.href} aria-current={child.slug === currentSlug ? "page" : undefined}>
+                                <span>{child.title}</span>
+                                {child.doc.data.badge && <span class="docs-nav-badge">{child.doc.data.badge}</span>}
                               </a>
                             </li>
                           ))}
@@ -109,32 +88,29 @@ function docHref(id: string) {
 
       <!-- Desktop permanent sidebar (>= 960px, pure CSS, zero JS / zero SSR flash) -->
       <nav class="docs-sidebar-nav" aria-label="Documentation sections">
-        {grouped.map((g) => (
+        {groups.map((group) => (
           <div class="docs-group">
-            <div class="docs-group-title">{g.section}</div>
+            <div class="docs-group-title">{group.title}</div>
             <ul>
-              {g.items.map(({ entry: item, children }) => {
-                const hasActiveChild = children.some((c) => c.id === currentSlug);
+              {group.pages.map((page) => {
+                const hasActiveChild = page.children.some((child) => child.slug === currentSlug);
                 return (
                   <li>
                     <a
-                      href={docHref(item.id)}
-                      aria-current={item.id === currentSlug ? "page" : undefined}
+                      href={page.href}
+                      aria-current={page.slug === currentSlug ? "page" : undefined}
                       class={hasActiveChild ? "is-ancestor" : undefined}
                     >
-                      <span>{item.data.title}</span>
-                      {item.data.badge && <span class="docs-nav-badge">{item.data.badge}</span>}
+                      <span>{page.title}</span>
+                      {page.doc.data.badge && <span class="docs-nav-badge">{page.doc.data.badge}</span>}
                     </a>
-                    {children.length > 0 && (
+                    {page.children.length > 0 && (
                       <ul class="docs-subnav">
-                        {children.map((child) => (
+                        {page.children.map((child) => (
                           <li>
-                            <a
-                              href={docHref(child.id)}
-                              aria-current={child.id === currentSlug ? "page" : undefined}
-                            >
-                              <span>{child.data.title}</span>
-                              {child.data.badge && <span class="docs-nav-badge">{child.data.badge}</span>}
+                            <a href={child.href} aria-current={child.slug === currentSlug ? "page" : undefined}>
+                              <span>{child.title}</span>
+                              {child.doc.data.badge && <span class="docs-nav-badge">{child.doc.data.badge}</span>}
                             </a>
                           </li>
                         ))}
@@ -147,6 +123,17 @@ function docHref(id: string) {
           </div>
         ))}
       </nav>
+      <script is:inline>
+        // The desktop sidebar scrolls on its own: show the current page, which may sit below its fold (Evaluate).
+        (() => {
+          const nav = document.querySelector(".docs-sidebar-nav");
+          const link = nav?.querySelector('a[aria-current="page"]');
+          if (!nav || !link || nav.scrollHeight <= nav.clientHeight) return;
+          const box = nav.getBoundingClientRect();
+          const at = link.getBoundingClientRect();
+          if (at.top < box.top || at.bottom > box.bottom) nav.scrollTop += at.top - box.top - nav.clientHeight / 3;
+        })();
+      </script>
     </aside>
 
     <main id="main-content" class="docs-main">
@@ -181,18 +168,18 @@ function docHref(id: string) {
         </div>
 
         <nav class="docs-pager" aria-label="Adjacent pages">
-          {prevDoc ? (
-            <a href={docHref(prevDoc.id)} class="pager-card">
+          {prevPage ? (
+            <a href={prevPage.href} class="pager-card">
               <span class="pager-dir mono">← Previous</span>
-              <strong>{prevDoc.data.title}</strong>
+              <strong>{prevPage.title}</strong>
             </a>
           ) : (
             <div />
           )}
-          {nextDoc ? (
-            <a href={docHref(nextDoc.id)} class="pager-card pager-next">
+          {nextPage ? (
+            <a href={nextPage.href} class="pager-card pager-next">
               <span class="pager-dir mono">Next →</span>
-              <strong>{nextDoc.data.title}</strong>
+              <strong>{nextPage.title}</strong>
             </a>
           ) : (
             <div />
@@ -223,15 +210,17 @@ function docHref(id: string) {
         <BrandMark size={18} />
         <span>Auditstream</span>
       </a>
-      <div class="docs-footer-links">
-        <a href="/docs/">Docs</a>
-        <a href="/docs/evidence/">Benchmarks</a>
-        <a href="/docs/roadmap/">Roadmap</a>
-        <a href="https://github.com/auditstream/auditstream" target="_blank" rel="noopener noreferrer">Engine</a>
-        <a href="https://github.com/auditstream/auditstream-js" target="_blank" rel="noopener noreferrer">JS SDK</a>
-        <a href="https://github.com/auditstream/auditstream/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
-        <a href="https://github.com/auditstream/auditstream/security/policy" target="_blank" rel="noopener noreferrer">Security</a>
-      </div>
+      <nav class="docs-footer-links" aria-label="Footer">
+        {FOOTER.map((link) =>
+          link.external ? (
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <a href={link.href}>{link.label}</a>
+          ),
+        )}
+      </nav>
     </div>
   </footer>
 </BaseLayout>
@@ -425,6 +414,12 @@ function docHref(id: string) {
   .docs-sidebar a:hover,
   .docs-toc a:hover {
     color: var(--ink);
+  }
+
+  /* The sidebar and the TOC scroll on their own, which would clip a ring drawn outside the link. */
+  .docs-sidebar a:focus-visible,
+  .docs-toc a:focus-visible {
+    outline-offset: -2px;
   }
 
   .docs-sidebar a[aria-current="page"],
@@ -690,15 +685,17 @@ function docHref(id: string) {
     font-weight: 600;
   }
 
+  /* Quiet inline code: a faint tint in the colour of the text around it, no border, so that a
+     paragraph with many identifiers reads as prose rather than a row of chips. */
   .prose :global(:not(pre) > code) {
     font-family: var(--font-mono);
     font-size: 0.84em;
     font-weight: 400;
-    padding: 0.08em 0.3em;
+    padding: 0.06em 0.25em;
     border-radius: 4px;
-    background: var(--code-bg);
+    background: var(--code-inline-bg);
     border: none;
-    color: var(--ink);
+    color: inherit;
     white-space: nowrap;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -709,6 +706,21 @@ function docHref(id: string) {
   .prose :global(h3 > code),
   .prose :global(h4 > code) {
     font-weight: 600;
+  }
+
+  /* In a heading the mono face is enough; a tint would make the heading look like a control. */
+  .prose :global(h2 > code),
+  .prose :global(h3 > code),
+  .prose :global(h4 > code) {
+    padding: 0;
+    background: none;
+  }
+
+  /* On the narrowest phones, a short code span may wrap at its spaces rather than push the page wider. */
+  @media (max-width: 359px) {
+    .prose :global(:not(pre) > code) {
+      white-space: normal;
+    }
   }
 
   .prose :global(:not(pre) > code.ic-wrap) {
@@ -722,10 +734,11 @@ function docHref(id: string) {
     }
   }
 
+  /* Code inside a link is part of the link: link colour and underline, no chip. */
   .prose :global(a:not(.heading-anchor):not(.docs-card) > code) {
+    padding: 0;
     color: inherit;
-    background: var(--accent-soft);
-    box-shadow: inset 0 0 0 1px var(--accent-border);
+    background: none;
   }
 
   .prose :global(.doc-code-frame) {
@@ -770,21 +783,23 @@ function docHref(id: string) {
     background: var(--surface) !important;
   }
 
+  /* Tables are ruled, not boxed: a strong rule above and below, hairlines between rows. The wrapper
+     scrolls when a table is wider than the column, with fades at the edges that only show then. */
   .prose :global(.table-wrap) {
     position: relative;
     width: 100%;
     margin: 1.65rem 0;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-md);
-    background-color: var(--surface);
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    background-color: transparent;
     background-image:
-      linear-gradient(90deg, var(--surface) 30%, var(--scroll-fade)),
-      linear-gradient(270deg, var(--surface) 30%, var(--scroll-fade)),
+      linear-gradient(90deg, var(--ground) 30%, transparent),
+      linear-gradient(270deg, var(--ground) 30%, transparent),
       linear-gradient(90deg, var(--scroll-shadow), var(--scroll-shadow-end)),
       linear-gradient(270deg, var(--scroll-shadow), var(--scroll-shadow-end));
     background-position: 0 0, 100% 0, 0 0, 100% 0;
     background-repeat: no-repeat;
-    background-size: 36px 100%, 36px 100%, 28px 100%, 28px 100%;
+    background-size: 36px 100%, 36px 100%, 20px 100%, 20px 100%;
     background-attachment: local, local, scroll, scroll;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -810,18 +825,24 @@ function docHref(id: string) {
     text-align: left;
     vertical-align: top;
     color: var(--ink-prose);
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
     overflow-wrap: break-word;
   }
 
+  /* The first cell of each body row is its header (<th scope="row">). */
+  .prose :global(tbody th) {
+    color: var(--ink);
+  }
+
   .prose :global(th:first-child),
   .prose :global(td:first-child) {
-    padding-left: 1rem;
+    padding-left: 0;
   }
 
   .prose :global(th:last-child),
   .prose :global(td:last-child) {
-    padding-right: 1rem;
+    padding-right: 0;
   }
 
   .prose :global(th[align="right"]),
@@ -846,12 +867,7 @@ function docHref(id: string) {
     white-space: nowrap;
   }
 
-  .prose :global(td code),
-  .prose :global(th code) {
-    white-space: nowrap;
-  }
-
-  .prose :global(tbody tr:last-child td) {
+  .prose :global(tbody tr:last-child > *) {
     border-bottom: 0;
   }
 
@@ -862,10 +878,8 @@ function docHref(id: string) {
     letter-spacing: 0.04em;
     line-height: 1.35;
     color: var(--ink-3);
-    background: color-mix(in srgb, var(--ground-2) 88%, transparent);
     border-bottom: 1px solid var(--rule-strong);
-    vertical-align: middle;
-    white-space: nowrap;
+    vertical-align: bottom;
   }
 
   .prose :global(thead th code) {
@@ -884,15 +898,15 @@ function docHref(id: string) {
 
     .prose :global(th:first-child),
     .prose :global(td:first-child) {
-      padding-left: 0.75rem;
+      padding-left: 0;
     }
 
     .prose :global(th:last-child),
     .prose :global(td:last-child) {
-      padding-right: 0.75rem;
+      padding-right: 0;
     }
 
-    .prose :global(td:first-child:not([align="right"])) {
+    .prose :global(tbody th:not([align="right"])) {
       min-width: 6rem;
     }
   }
@@ -922,23 +936,16 @@ function docHref(id: string) {
     }
   }
 
+  /* A blockquote that is not a note or a warning (see .callout) is a quotation: a rule, no box. */
   .prose :global(blockquote) {
     margin: 1.35rem 0;
-    padding: 0.95rem 1.15rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-    background: var(--surface);
+    padding: 0 0 0 1rem;
+    border-left: 2px solid var(--rule-strong);
     color: var(--ink-2);
   }
 
   .prose :global(blockquote p) {
-    font-size: 0.875rem;
-    line-height: 1.62;
     color: var(--ink-2);
-  }
-
-  .prose :global(blockquote strong) {
-    color: var(--ink);
   }
 
   .prose :global(blockquote p:first-child) {
@@ -949,12 +956,13 @@ function docHref(id: string) {
     margin-bottom: 0;
   }
 
-  /* Reusable Editorial Docs Components: Meta Pills, Flow Steps, Info Callout */
+  /* Reusable Editorial Docs Components: Meta Line, Flow Steps. Neither is a box: the meta pills read
+     as one line of mono text, and the steps sit under a rule, like the landing page's proof band. */
   .prose :global(.docs-meta-pills) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.2rem 0;
     margin: 0 0 1.65rem;
   }
 
@@ -962,15 +970,17 @@ function docHref(id: string) {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.22rem 0.62rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-pill);
-    background: var(--surface);
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    line-height: 1.35;
+    line-height: 1.5;
     color: var(--ink-2);
     white-space: nowrap;
+  }
+
+  .prose :global(.docs-meta-pill + .docs-meta-pill::before) {
+    content: "·" / "";
+    margin: 0 0.6rem;
+    color: var(--ink-3);
   }
 
   .prose :global(.docs-meta-pill strong) {
@@ -981,21 +991,20 @@ function docHref(id: string) {
   .prose :global(.docs-steps) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.85rem;
+    gap: 1.25rem;
     margin: 0 0 2rem;
   }
 
   @media (min-width: 640px) {
     .prose :global(.docs-steps) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.75rem;
     }
   }
 
   .prose :global(.docs-step) {
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-    background: var(--surface);
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--rule-strong);
     display: flex;
     flex-direction: column;
     gap: 0.32rem;
@@ -1024,45 +1033,14 @@ function docHref(id: string) {
     color: var(--ink-2);
   }
 
-  .prose :global(.docs-callout-info) {
-    margin: 0 0 1.65rem;
-    padding: 0.95rem 1.15rem;
-    border: 1px solid var(--accent-border);
-    border-radius: var(--radius-md);
-    background: var(--accent-soft);
-    font-size: 0.875rem;
-    line-height: 1.62;
-    color: var(--ink-prose);
-  }
-
-  .prose :global(.docs-callout-info p) {
-    margin: 0;
-    font-size: inherit;
-    line-height: inherit;
-    color: inherit;
-  }
-
-  .prose :global(.docs-callout-info p + p) {
-    margin-top: 0.5rem;
-  }
-
-  .prose :global(.docs-callout-info strong) {
-    color: var(--accent);
-    font-weight: 600;
-  }
-
-  .prose :global(.docs-callout-info :not(pre) > code) {
-    background: color-mix(in srgb, var(--accent) 14%, var(--accent-soft));
-    border: 1px solid var(--accent-border);
-  }
-
   /* Lightweight Docs Components: KPI Strip, Path Cards, Collapsible Details */
+  /* KPIs are a borderless stat row, each figure under a rule, as on the landing page's proof band. */
   .prose :global(.docs-kpis) {
     width: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.85rem;
-    margin: 1.5rem 0 1.85rem;
+    gap: 1.35rem 1.5rem;
+    margin: 1.5rem 0 2rem;
   }
 
   @media (min-width: 360px) {
@@ -1080,11 +1058,9 @@ function docHref(id: string) {
   .prose :global(.docs-kpis > *) {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-md);
-    background: var(--surface);
+    gap: 0.3rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--rule-strong);
   }
 
   .prose :global(.docs-kpi-val) {
@@ -1098,10 +1074,6 @@ function docHref(id: string) {
   }
 
   @media (max-width: 559px) {
-    .prose :global(.docs-kpis > *) {
-      padding: 0.85rem 0.9rem;
-    }
-
     .prose :global(.docs-kpi-val) {
       font-size: 1.2rem;
     }
@@ -1218,9 +1190,9 @@ function docHref(id: string) {
     flex-direction: column;
     gap: 0.35rem;
     padding: 1.05rem 1.15rem;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius-md);
-    background: var(--surface);
+    background: transparent;
     color: var(--ink);
     text-decoration: none;
     transition:
@@ -1421,6 +1393,145 @@ function docHref(id: string) {
 
   .docs-footer-links a:hover {
     color: var(--ink);
+  }
+
+  /* ==========================================================================
+     Docs content: notes and warnings, and tables on phones
+     ========================================================================== */
+
+  /* Notes and warnings (src/lib/rehype-content.mjs). Not boxes: a rule on the left and a visible
+     label with an icon. A note is quiet and neutral; a warning, for security and data-loss rules,
+     takes the vermilion of error markers. */
+  .prose :global(.callout) {
+    margin: 1.5rem 0;
+    padding: 0.05rem 0 0.05rem 1rem;
+    border-left: 2px solid var(--rule-strong);
+  }
+
+  .prose :global(.callout-warning) {
+    border-left-color: var(--warn);
+  }
+
+  .prose :global(.callout p) {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--ink-prose);
+  }
+
+  .prose :global(.callout p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .prose :global(.callout .callout-label) {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .prose :global(.callout-label svg) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .prose :global(.callout-warning .callout-label) {
+    color: var(--warn);
+  }
+
+  .prose :global(.callout > .callout-label + p) {
+    margin-top: 0;
+  }
+
+  /* On a phone, code in a table cell may wrap rather than widen the table. */
+  @media (max-width: 640px) {
+    .prose :global(td code),
+    .prose :global(th code) {
+      white-space: normal;
+    }
+  }
+
+  /* Below 640px a table of three or more columns shows each row as a card: the row header, then
+     each value next to its column label (data-label). Explicit ARIA roles on every part keep it a
+     table for screen readers; the column headers stay in the accessibility tree, and the labels
+     drawn by CSS carry empty alternative text, so they are not read twice. */
+  @media (max-width: 640px) {
+    .prose :global(.table-stack) {
+      overflow: visible;
+      background: none;
+    }
+
+    .prose :global(.table-stack table),
+    .prose :global(.table-stack tbody) {
+      display: block;
+    }
+
+    .prose :global(.table-stack thead) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .prose :global(.table-stack tbody tr) {
+      display: grid;
+      grid-template-columns: fit-content(7.5rem) minmax(0, 1fr);
+      column-gap: 0.9rem;
+      row-gap: 0.3rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .prose :global(.table-stack tbody tr:last-child) {
+      border-bottom: 0;
+    }
+
+    .prose :global(.table-stack tbody th),
+    .prose :global(.table-stack td) {
+      grid-column: 1 / -1;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .prose :global(.table-stack tbody th) {
+      margin-bottom: 0.1rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .prose :global(.table-stack td) {
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: baseline;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .prose :global(.table-stack td:empty) {
+      display: none;
+    }
+
+    .prose :global(.table-stack td::before) {
+      content: attr(data-label);
+      content: attr(data-label) / "";
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+      color: var(--ink-3);
+      overflow-wrap: normal;
+    }
   }
 </style>
 

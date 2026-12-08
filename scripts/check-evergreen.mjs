@@ -2,10 +2,10 @@
 // - The current versions come from src/data/facts.json through placeholders such as {{cli}}: no page names
 //   an Auditstream version, in prose or in code. A version is history; the changelogs keep it.
 // - No page names a date outside code: "on 2026-12-01" or "December 1, 2026" is out of date the next day.
-// Benchmarks & Limits (evidence.md) is the exception: each run names its version and date, with its output.
+// Benchmarks & Limits (benchmarks.md) is the exception: each run names its version and date, with its output.
 import { globSync, readFileSync } from "node:fs";
 
-const EXEMPT = new Set(["src/content/docs/evidence.md"]);
+const EXEMPT = new Set(["src/content/docs/benchmarks.md"]);
 const THIRD_PARTY = new Set(["0.45.2"]); // Drizzle
 const MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December)";
 const DATE = new RegExp(`\\b\\d{4}-[01]\\d-[0-3]\\d\\b|\\b${MONTH}(?: [0-3]?\\d,)? \\d{4}\\b`, "g");

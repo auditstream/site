@@ -1,10 +1,6 @@
 ---
 title: Prisma
 description: Attach Auditstream actors to Prisma 7 queries with the official SQL comments plugin, or a transaction-local set_config fallback.
-section: SDKs & Languages
-parent: typescript
-order: 3.1
-eyebrow: TYPESCRIPT · PRISMA
 ---
 
 `@auditstream/prisma` integrates with Prisma 7's official SQL comments plugin so every awaited query inside an `audit.as()` scope carries the active actor into PostgreSQL triggers — with zero explicit transaction wrapper.
@@ -74,6 +70,7 @@ await audit.as(
 
 > **Why `wrapPrisma()`?** Prisma sends the queries of concurrent transactions that arrive in the same tick together, in the async context of the first one, so a transaction could be recorded with the actor of another request. The plugin throws inside an `audit.as()` scope if the client is not wrapped. The wrapper returns the same client and also covers clients made with `$extends()`.
 
+> [!WARNING]
 > **Prepared statement rule:** Never set `statementNameGenerator` on `PrismaPg` when using SQL comments — per-actor comments would allocate a distinct named prepared statement per actor.
 
 ## `set_config` fallback

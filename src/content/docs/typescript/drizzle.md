@@ -1,10 +1,6 @@
 ---
 title: Drizzle
 description: Attach Auditstream actors to Drizzle 0.45 and 1.x queries across node-postgres, postgres.js, and Neon HTTP with zero pooler leaks.
-section: SDKs & Languages
-parent: typescript
-order: 3.2
-eyebrow: TYPESCRIPT · DRIZZLE
 ---
 
 `@auditstream/drizzle` appends Auditstream SQL comments at query dispatch time so Drizzle writes stay compatible with PgBouncer transaction pooling, Neon, and Supabase Supavisor.
@@ -92,6 +88,7 @@ const neonDb = drizzleNeon({
 });
 ```
 
+> [!WARNING]
 > **Neon HTTP tagged templates:** `wrapNeonHttp()` tags `sql.query()`, plain string calls, both forms of `sql.transaction()`, and Drizzle `db.batch()`. Tagged templates (`` sql`...` `` and `` txn`...` ``) pass through untouched, so their writes record `actor = NULL`. Send raw SQL with `sql.query()` inside `audit.as()`.
 
 ### Drizzle 1.x native `.comment()` helper

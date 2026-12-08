@@ -49,7 +49,7 @@ Differentiators:
 - **Actor resolution precedence:** `1. set_config('auditstream.actor')` (explicit transaction override) → `2. /*auditstream='…'*/` trailing SQL comment → `3. request.jwt.claims` `sub` (Supabase/PostgREST) → `4. NULL` actor (`db_user = session_user`).
 - **Distribution & supply chain:** Single static Rust binary (`unsafe_code = forbid`) distributed via shell/PowerShell installers, Homebrew (`auditstream/tap/auditstream`), npm (`auditstream`), and multi-arch distroless Docker (`ghcr.io/auditstream/auditstream`); SLSA provenance attested, SonarCloud A, MIT license (no CLA, no DCO).
 - **Honest limits & deferred scope:**
-  - Single-statement bulk `UPDATE` is captured row by row to preserve primary-key correlation; `/docs/evidence/` has the measured rate.
+  - Single-statement bulk `UPDATE` is captured row by row to preserve primary-key correlation; `/docs/benchmarks/` has the measured rate.
   - Aurora DSQL is unsupported (no triggers). CockroachDB is unsupported and not tested.
   - Prisma Accelerate is not tested; callers use `auditTransaction()` (`set_config` fallback).
   - AWS RDS Proxy is not tested.
@@ -64,7 +64,7 @@ Differentiators:
 
 ## Evidence on Hand
 
-- **Measurements:** `/docs/evidence/` (`src/content/docs/evidence.md`) is the source of every benchmark figure of the site. Each figure there links to raw output that is committed in `auditstream/bench/results` or `auditstream-js/bench/results`, with the command that produced it. Do not copy figures into this file.
+- **Measurements:** `/docs/benchmarks/` (`src/content/docs/benchmarks.md`) is the source of every benchmark figure of the site. Each figure there links to raw output that is committed in `auditstream/bench/results` or `auditstream-js/bench/results`, with the command that produced it. Do not copy figures into this file.
 - **Facts about versions, files and links:** `scripts/check-facts.mjs` checks them in CI against the released versions, and CI runs the snippets, the quick starts and the install commands of the pages.
 - **Absences (must not be fabricated):** No named customer testimonials, production company logos, third-party press quotes, or commercial pricing plans exist.
 
