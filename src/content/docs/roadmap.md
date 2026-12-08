@@ -16,9 +16,6 @@ Auditstream is not at 1.0 yet: a minor release can change an API. Each linked is
 
 Changelogs: [engine](https://github.com/auditstream/auditstream/releases), [TypeScript](https://github.com/auditstream/auditstream-js/releases), [Python](https://github.com/auditstream/auditstream-python/blob/main/CHANGELOG.md). After a CLI upgrade, run `auditstream init` again.
 
-<div id="v03-immutable-archiving-and-verification" class="anchor-alias"></div>
-<div id="v04-python-sdk-and-siem-export" class="anchor-alias"></div>
-
 ## Next
 
 Roughly in this order; the [milestones](https://github.com/auditstream/auditstream/milestones) show progress.
@@ -29,8 +26,6 @@ Roughly in this order; the [milestones](https://github.com/auditstream/auditstre
 - **Python:** async SQLAlchemy with FastAPI, then Django, then LangGraph and PydanticAI helpers ([#285](https://github.com/auditstream/auditstream/issues/285)).
 - **SIEM export:** an OCSF mapping and an HTTP sink ([#286](https://github.com/auditstream/auditstream/issues/286)).
 - **Toward 1.0:** upgrade migrations, failover tests and a frozen spec ([#287](https://github.com/auditstream/auditstream/issues/287)).
-
-<div id="out-of-scope-and-demand-gated" class="anchor-alias"></div>
 
 ## Not planned
 

@@ -38,6 +38,8 @@ jobs:
         run: pnpm build
       - name: Check llms.txt and llms-full.txt
         run: node scripts/check-llms.mjs
+      - name: Check the links and the old anchors
+        run: node scripts/check-links.mjs
 
   # Compiles and runs the TypeScript of the pages with the published SDK, and runs the Python.
   snippets:

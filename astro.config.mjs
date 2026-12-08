@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import { auditstreamDark, auditstreamLight } from "./src/styles/shiki-themes.mjs";
 import { remarkFacts } from "./src/lib/facts.mjs";
 import { rehypeCallouts, rehypeTables } from "./src/lib/rehype-content.mjs";
+import { rehypeOldAnchors } from "./src/lib/old-anchors.mjs";
 
 function extractText(node) {
   if (!node) return "";
@@ -150,7 +151,8 @@ export default defineConfig({
   integrations: [sitemap()],
   markdown: {
     remarkPlugins: [remarkFacts],
-    rehypePlugins: [rehypeCallouts, rehypeTables, rehypeCodeFrames, rehypeInlineCode],
+    // rehypeOldAnchors runs after rehypeCodeFrames, which gives the headings their ids.
+    rehypePlugins: [rehypeCallouts, rehypeTables, rehypeCodeFrames, rehypeOldAnchors, rehypeInlineCode],
     shikiConfig: {
       themes: {
         light: auditstreamLight,

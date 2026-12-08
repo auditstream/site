@@ -29,6 +29,8 @@ CI runs what the pages show. `snippets/` compiles and runs the TypeScript with t
 
 The navigation lives in one file, `src/data/nav.ts`: the sidebar groups and their order (which also give the Previous/Next order and the sections of `llms.txt`), the top nav, the footer, and the quick links of search and the 404 page. A page under `src/content/docs/` that the sidebar does not list fails the build. When you rename a page, add a 301 from its old URL to `public/_redirects`.
 
+Other sites link to sections of these pages, so an old `#anchor` keeps working. When you rename a heading, or move a section to another page, add its old anchor to `src/data/old-anchors.json`, under the page where the old link now lands (after `_redirects`). A heading id on that page gets an empty `<div id>` just before the heading, at build time; a path such as `/docs/security/#supply-chain-security` sends the reader to that page. After `pnpm build`, `scripts/check-links.mjs` checks every internal link and every old anchor in `dist/`.
+
 The build writes `/llms.txt` and `/llms-full.txt` from the same pages for coding agents, and `scripts/check-llms.mjs` checks them. The rules for agents are in `src/lib/llms.ts`.
 
 The versions that the pages show and the headline benchmark figures live in one file, `src/data/facts.json`. Pages write `{{cli}}`, `{{sdk}}`, `{{python}}`, `{{spec}}` or `{{bench.lookup}}`, and the build fills them in (`src/lib/facts.mjs`). After a release, update `src/data/facts.json` and `snippets/package.json`; after a new benchmark run, update `src/data/facts.json` and Benchmarks & Limits.
