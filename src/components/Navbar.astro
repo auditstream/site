@@ -290,6 +290,19 @@ const isMobileDocs = isDocs && !isGettingStarted;
     }
   });
 
+  // Until the reader picks a theme with the toggle, follow the operating system as it changes.
+  function hasStoredTheme(): boolean {
+    try {
+      const stored = localStorage.getItem(THEME_KEY);
+      return stored === "dark" || stored === "light";
+    } catch {
+      return false;
+    }
+  }
+  window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener("change", (ev) => {
+    if (!hasStoredTheme()) applyTheme(ev.matches ? "dark" : "light", false, true);
+  });
+
   const toggleBtn = document.getElementById("mobile-menu-toggle");
   const drawer = document.getElementById("mobile-nav-drawer");
 

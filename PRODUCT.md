@@ -23,9 +23,9 @@ Success means a team can go from zero audit trail to verified, pool-safe, tamper
 
 ## Positioning
 
-Open-source database audit trail engine written in Rust. Zero daemons, pooler-safe actors, and tamper-resistant diffs.
+Open-source audit trail engine for PostgreSQL, written in Rust. Zero daemons, pooler-safe actors, and tamper-resistant diffs.
 
-Lead public copy with that positioning. PostgreSQL is the only engine, but never the headline, and it is always spelled "PostgreSQL" (never "Postgres" or "PG") in visible text.
+Lead public copy with that positioning. PostgreSQL is the only engine, but never the headline: the H1 stays about the outcome, and the line under it names PostgreSQL so that a reader confirms the stack fits in the first screen. It is always spelled "PostgreSQL" (never "Postgres" or "PG") in visible text.
 
 Differentiators:
 - **Zero always-on infrastructure:** No 24/7 consumer daemon, no `wal_level = logical`, no `REPLICA IDENTITY FULL`, and no stalled WAL replication slot risking disk exhaustion. One scheduled `auditstream verify --fix` per month creates the partitions.

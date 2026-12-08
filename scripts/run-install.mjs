@@ -8,10 +8,11 @@ import { delimiter, join } from "node:path";
 const method = process.argv[2];
 const page = readFileSync("src/content/docs/getting-started.md", "utf8").replaceAll("\r\n", "\n");
 const block = (language) => new RegExp(`^\`\`\`${language}\n([\\s\\S]*?)^\`\`\`$`, "m").exec(page)?.[1];
+// Each method has its own block, under a line that starts with its name, such as "Homebrew (macOS and Linux):".
 const commands =
   method === "PowerShell"
     ? block("powershell")
-    : new RegExp(`^# ${method}\\b.*\n([\\s\\S]*?)(?:^# |$(?![\\s\\S]))`, "m").exec(block("bash") ?? "")?.[1];
+    : new RegExp(`^${method}\\b[^\n]*:\n\n\`\`\`bash\n([\\s\\S]*?)^\`\`\`$`, "m").exec(page)?.[1];
 if (!commands) throw new Error(`Getting Started has no "${method}" install`);
 const version = /^Install the prebuilt `auditstream` v([\d.]+) binary/m.exec(page)[1];
 

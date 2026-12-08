@@ -38,6 +38,8 @@ const grouped = sectionOrder
   .filter((g) => g.items.length > 0);
 
 const currentIdx = allDocs.findIndex((d) => d.id === currentSlug);
+const sourcePath = allDocs[currentIdx]?.filePath;
+const editHref = sourcePath ? `https://github.com/auditstream/site/edit/main/${sourcePath.replace(/^\.\//, "")}` : null;
 const prevDoc = currentIdx > 0 ? allDocs[currentIdx - 1] : null;
 const nextDoc = currentIdx >= 0 && currentIdx < allDocs.length - 1 ? allDocs[currentIdx + 1] : null;
 
@@ -179,6 +181,14 @@ function docHref(id: string) {
         <div class="prose">
           <slot />
         </div>
+
+        {editHref && (
+          <p class="docs-edit" data-pagefind-ignore>
+            <a href={editHref} target="_blank" rel="noopener noreferrer">
+              Edit this page on GitHub <span aria-hidden="true">↗</span>
+            </a>
+          </p>
+        )}
 
         <nav class="docs-pager" aria-label="Adjacent pages">
           {prevDoc ? (
@@ -1338,8 +1348,21 @@ function docHref(id: string) {
     width: auto;
   }
 
+  .docs-edit {
+    margin-top: 3rem;
+    font-size: 0.875rem;
+  }
+
+  .docs-edit a {
+    color: var(--ink-3);
+  }
+
+  .docs-edit a:hover {
+    color: var(--accent);
+  }
+
   .docs-pager {
-    margin-top: 3.5rem;
+    margin-top: 1.5rem;
     padding-top: 1.6rem;
     border-top: 1px solid var(--rule);
     display: grid;
