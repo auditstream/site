@@ -88,6 +88,7 @@ const neonDb = drizzleNeon({
 });
 ```
 
+> [!WARNING]
 > **Neon HTTP tagged templates:** `wrapNeonHttp()` tags `sql.query()`, plain string calls, both forms of `sql.transaction()`, and Drizzle `db.batch()`. Tagged templates (`` sql`...` `` and `` txn`...` ``) pass through untouched, so their writes record `actor = NULL`. Send raw SQL with `sql.query()` inside `audit.as()`.
 
 ### Drizzle 1.x native `.comment()` helper

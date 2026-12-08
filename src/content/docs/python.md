@@ -3,9 +3,7 @@ title: Python
 description: Attribute PostgreSQL writes from Python with the auditstream-sdk package (psycopg 3, psycopg2, SQLAlchemy and Flask), or from any driver with the standard library.
 ---
 
-<div class="docs-callout-info">
-  <strong>Python SDK 0.1:</strong> <a href="https://pypi.org/project/auditstream-sdk/"><code>auditstream-sdk</code></a> on PyPI, imported as <code>auditstream</code>, tags the writes of <code>psycopg</code> 3 (sync and async), <code>psycopg2</code>, SQLAlchemy 2.0 and 2.1 on synchronous engines, and Flask. An async SQLAlchemy engine raises <code>UnsupportedDriverError</code>. <code>asyncpg</code>, FastAPI, Django and the LangGraph/PydanticAI helpers are planned. Capture runs in PostgreSQL triggers, so any other driver, <code>asyncpg</code> included, attributes writes with the standard library, as shown <a href="#without-the-sdk">below</a>.
-</div>
+> **Python SDK 0.1:** [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/) on PyPI, imported as `auditstream`, tags the writes of `psycopg` 3 (sync and async), `psycopg2`, SQLAlchemy 2.0 and 2.1 on synchronous engines, and Flask. An async SQLAlchemy engine raises `UnsupportedDriverError`. `asyncpg`, FastAPI, Django and the LangGraph/PydanticAI helpers are planned. Capture runs in PostgreSQL triggers, so any other driver, `asyncpg` included, attributes writes with the standard library, as shown [below](#without-the-sdk).
 
 ## Install
 

@@ -130,6 +130,7 @@ const page: AuditQueryPage = await audit.query(exec, query);
 // Pass page.nextCursor as `cursor` when page.hasMore is true
 ```
 
+> [!WARNING]
 > **Backend-only API:** `audit.query()` returns raw `HistoryEntry` rows with internal DB metadata (`db_user`, `xact_id`, `table_oid`, `actor_source`) and raw `before`/`after` payloads. Enforce auth and tenant checks on the server and project rows into an allowlisted DTO before sending to browsers — see the [Activity Feed (BFF) guide](/docs/typescript/activity-feed/) and [`examples/next-prisma`](https://github.com/auditstream/auditstream-js/tree/main/examples/next-prisma).
 
 ## Concurrency rules

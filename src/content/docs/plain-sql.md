@@ -19,6 +19,7 @@ psql "$AUDITSTREAM_DATABASE_URL" -c "
 
 Trailing comments are the default: they work on auto-commit writes and never pin backend sessions behind PgBouncer, Supavisor, or AWS RDS Proxy.
 
+> [!WARNING]
 > **Prepared statements:** Never pair per-actor SQL comments with **named** prepared statements — drivers cache each distinct comment string indefinitely. Disable statement naming for tagged queries or use `set_config` below.
 
 ## Transaction `set_config`
