@@ -14,15 +14,15 @@ The engine figures are of CLI 0.2.5, except the 500,000-event run of 0.2.6 (2026
     <div class="docs-kpi-label">Single-row writes when the CPU is the limit</div>
   </div>
   <div class="docs-kpi">
-    <div class="docs-kpi-val">4.5M tx</div>
+    <div class="docs-kpi-val">{{bench.pooledTxShort}} tx</div>
     <div class="docs-kpi-label">PgBouncer 1.26 · 0&nbsp;failed · 0&nbsp;leaks in the mixed test</div>
   </div>
   <div class="docs-kpi">
-    <div class="docs-kpi-val">0.113 ms</div>
-    <div class="docs-kpi-label">Lookup in 500k events · 178k QPS</div>
+    <div class="docs-kpi-val">{{bench.lookup}}</div>
+    <div class="docs-kpi-label">Lookup in 500k events · {{bench.lookupQps}} QPS</div>
   </div>
   <div class="docs-kpi">
-    <div class="docs-kpi-val">25k rows/s</div>
+    <div class="docs-kpi-val">{{bench.bulkUpdate}}</div>
     <div class="docs-kpi-label">Bulk UPDATE, captured row by row</div>
   </div>
 </div>
@@ -166,8 +166,8 @@ These 500,000 events are one transaction. Until 0.2.4 `export` sorted the rest o
 
 ## Honest limits
 
-- **Bulk single-statement UPDATE (~25k rows/s):** Captured row by row (+39 µs/row with a 368-byte actor in a comment, +18 µs in `set_config`), while INSERT and DELETE are captured per statement (242k and 262k rows/s), because transition tables cannot safely correlate changed PKs.
-- **What limits your writes:** Capture costs CPU. It takes 71% to 83% of single-row throughput when the CPU is the limit. When commits wait for the disk, the wait hides it.
+- **Bulk single-statement UPDATE ({{bench.bulkUpdate}}):** Captured row by row (+39 µs/row with a 368-byte actor in a comment, +18 µs in `set_config`), while INSERT and DELETE are captured per statement ({{bench.bulkInsert}} and {{bench.bulkDelete}}), because transition tables cannot safely correlate changed PKs.
+- **What limits your writes:** Capture costs CPU. It takes {{bench.cpuLoss}} of single-row throughput when the CPU is the limit. When commits wait for the disk, the wait hides it.
 - **Excluded columns:** An UPDATE of an excluded column only writes no event, but its trigger still runs (−41% when the CPU is the limit).
 - **Aurora DSQL:** Unsupported. [The SQL it supports](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-supported-sql-subsets.html) has no `CREATE TRIGGER`, and AWS [recommends application logic instead of triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-migration-guide.html).
 - **CockroachDB:** Unsupported and not tested; it [has no `TRUNCATE` triggers](https://www.cockroachlabs.com/docs/stable/triggers#known-limitations).

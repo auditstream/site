@@ -20,7 +20,7 @@ Requires Node.js 22.12+ and pnpm 12+.
 ```bash
 pnpm install
 pnpm dev       # local dev server on http://localhost:4321
-pnpm check     # types, versions named in the pages, and security.txt
+pnpm check     # types, evergreen pages, current versions, and security.txt
 pnpm build     # static build + Pagefind search index in dist/
 pnpm preview   # preview dist/ locally (including live Pagefind search)
 ```
@@ -29,7 +29,9 @@ CI runs what the pages show. `snippets/` compiles and runs the TypeScript with t
 
 The build writes `/llms.txt` and `/llms-full.txt` from the same pages for coding agents, and `scripts/check-llms.mjs` checks them. The rules for agents are in `src/lib/llms.ts`.
 
-After a release, update the versions in the pages and in `snippets/package.json`. `pnpm check` lists them.
+The versions that the pages show and the headline benchmark figures live in one file, `src/data/facts.json`. Pages write `{{cli}}`, `{{sdk}}`, `{{python}}`, `{{spec}}` or `{{bench.lookup}}`, and the build fills them in (`src/lib/facts.mjs`). After a release, update `src/data/facts.json` and `snippets/package.json`; after a new benchmark run, update `src/data/facts.json` and Benchmarks & Limits.
+
+`pnpm check` keeps the pages evergreen. `scripts/check-evergreen.mjs` fails on an Auditstream version or a date written in a page: name neither, or put a run's version and date on Benchmarks & Limits, next to its output. `scripts/check-facts.mjs` checks `src/data/facts.json` and the snippets against the registries; the `Facts` workflow runs it every Monday, so a release that the site misses fails even when nobody edits the site.
 
 ## Deployment
 

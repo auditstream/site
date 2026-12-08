@@ -13,6 +13,7 @@ import "../styles/tokens.css";
 
 import Navbar from "../components/Navbar.astro";
 import SearchModal from "../components/SearchModal.astro";
+import { facts } from "../lib/facts.mjs";
 
 interface Props {
   title: string;
@@ -47,7 +48,7 @@ const jsonLd =
         "@context": "https://schema.org",
         "@type": ["SoftwareApplication", "SoftwareSourceCode"],
         name: "Auditstream",
-        softwareVersion: "0.2.9",
+        softwareVersion: facts.cli,
         isAccessibleForFree: true,
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Linux, macOS, Windows",

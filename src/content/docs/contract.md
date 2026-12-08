@@ -59,7 +59,7 @@ Triggers (`resolve_actor()`), exports (`event.schema.json`), and SDKs enforce id
 
 ## Spec & conformance
 
-The normative specification (`v0.2.1`, independently SemVer-versioned) and shared conformance fixtures live in [`spec/`](https://github.com/auditstream/auditstream/tree/spec-v0.2.1/spec):
+The normative specification (`v{{spec}}`, versioned on its own with SemVer) and shared conformance fixtures live in [`spec/`](https://github.com/auditstream/auditstream/tree/spec-v{{spec}}/spec):
 
-- [Normative Specification (`spec-v0.2.1`)](https://github.com/auditstream/auditstream/tree/spec-v0.2.1/spec) — `actor.md`, `transport.md`, `history-table.md`, `export.md`, JSON schemas, and fixtures.
+- [Normative Specification (`spec-v{{spec}}`)](https://github.com/auditstream/auditstream/tree/spec-v{{spec}}/spec) — `actor.md`, `transport.md`, `history-table.md`, `export.md`, JSON schemas, and fixtures.
 - [Implementation Compliance Matrix (`spec/compliance.md`)](https://github.com/auditstream/auditstream/blob/main/spec/compliance.md) — per-SDK support and verified conformance coverage.

@@ -10,8 +10,8 @@ Generated PostgreSQL triggers record row changes into monthly-partitioned `audit
 
 ## Trigger strategy
 
-- **Statement-level INSERT & DELETE:** Transition tables resolve the actor once per statement — **242k and 262k rows/s** (+3.5 and +3.7 µs/row on PostgreSQL 19 `tmpfs`; [Benchmarks](/docs/evidence/)).
-- **Row-level UPDATE:** No-ops write no row. Capture takes **71% to 83%** of the single-row throughput when the CPU is the limit, and little when commits wait for the disk ([Benchmarks](/docs/evidence/)). Single-statement bulk UPDATEs run at **~25k rows/s** (+39 µs/row, or +18 µs with the actor in `set_config`) because transition tables cannot correlate changed primary keys.
+- **Statement-level INSERT & DELETE:** Transition tables resolve the actor once per statement: bulk `INSERT` and `DELETE` reach **{{bench.bulkInsert}}** and **{{bench.bulkDelete}}** ([Benchmarks](/docs/evidence/)).
+- **Row-level UPDATE:** No-ops write no row. Capture takes **{{bench.cpuLoss}}** of the single-row throughput when the CPU is the limit, and little when commits wait for the disk ([Benchmarks](/docs/evidence/)). Single-statement bulk UPDATEs run at **{{bench.bulkUpdate}}** because transition tables cannot correlate changed primary keys.
 - **Statement-level TRUNCATE:** `AFTER TRUNCATE FOR EACH STATEMENT` records the truncated table and actor.
 - **Excluded columns:** Columns like `password_hash` are stripped before storing `before`/`after`; updates touching only excluded columns write no row, but the trigger still runs.
 
@@ -20,7 +20,7 @@ Generated PostgreSQL triggers record row changes into monthly-partitioned `audit
 Inside every trigger, PostgreSQL resolves the acting identity in strict precedence ([Wire Format & Spec](/docs/contract/)):
 
 1. `nullif(current_setting('auditstream.actor', true), '')` — transaction-local `set_config(..., true)`.
-2. Trailing `/*auditstream='<base64url>'*/` in `right(current_query(), 4096)` — read with string functions and one character-class check, validating ≤ 683 chars / ≤ 512 bytes. When the comment is a `sqlcommenter` list that holds the pair, the list is parsed with regular expressions, in time linear in its length (CLI 0.2.8).
+2. Trailing `/*auditstream='<base64url>'*/` in `right(current_query(), 4096)` — read with string functions and one character-class check, validating ≤ 683 chars / ≤ 512 bytes. When the comment is a `sqlcommenter` list that holds the pair, the list is parsed with regular expressions, in time linear in its length.
 3. The `sub` claim from `request.jwt.claims` (Supabase and PostgREST callers).
 4. `NULL` actor, recording `db_user = session_user`.
 
@@ -28,7 +28,7 @@ Inside every trigger, PostgreSQL resolves the acting identity in strict preceden
 
 ## Indexing & hot paths
 
-- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and, since 0.2.6, `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). A lookup as `auditstream history` sends it takes **0.113 ms** in 500,000 events ([Benchmarks](/docs/evidence/#500k-row-cli-scale)).
+- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). A lookup as `auditstream history` sends it takes **{{bench.lookup}}** in 500,000 events ([Benchmarks](/docs/evidence/#500k-row-cli-scale)).
 - **Fast single-column PK path:** `capture()` builds single-column PKs via `jsonb_build_object(...)`, skips empty exclusion lists, and exits excluded-only UPDATE no-ops before calling `resolve_actor()`.
 
 ## History table

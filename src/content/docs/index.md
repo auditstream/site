@@ -7,9 +7,9 @@ eyebrow: GET STARTED · OVERVIEW
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
-  <span class="docs-meta-pill"><strong>CLI</strong> v0.2.9</span>
-  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.4</span>
-  <span class="docs-meta-pill"><strong>Python SDK</strong> v0.1.0</span>
+  <span class="docs-meta-pill"><strong>CLI</strong> v{{cli}}</span>
+  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v{{sdk}}</span>
+  <span class="docs-meta-pill"><strong>Python SDK</strong> v{{python}}</span>
 </div>
 
 <div class="docs-steps">
@@ -34,9 +34,9 @@ eyebrow: GET STARTED · OVERVIEW
 
 | Target | Status | Details |
 | :--- | :--- | :--- |
-| **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 (verified 15.20–19.0) and PgBouncer 1.26 in CI; Neon and Supabase with 0.2.9 ([Cloud & Security](/docs/cloud-and-security/)) |
+| **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 and PgBouncer 1.26 in CI; Neon and Supabase Supavisor tested ([Benchmarks & Limits](/docs/evidence/#cloud-pooler-matrix)) |
 | **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL is the only engine |
-| **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` v0.7.4 for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
+| **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
 | **Python&nbsp;SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1 (synchronous engines), Flask |
 | **Plain&nbsp;SQL** | **Supported** | Any language or driver (Go, Ruby, Java, `psql`) via SQL comments or `set_config` |
 
@@ -51,7 +51,7 @@ eyebrow: GET STARTED · OVERVIEW
   <a class="docs-card" href="/docs/typescript/">
     <div class="docs-card-tag">SDKs &amp; Languages</div>
     <div class="docs-card-title">TypeScript</div>
-    <div class="docs-card-desc">Use @auditstream/* v0.7.4 with Prisma 7, Drizzle, Next.js 16, Hono, and Express.</div>
+    <div class="docs-card-desc">Use @auditstream/* with Prisma 7, Drizzle, Next.js 16, Hono, and Express.</div>
   </a>
   <a class="docs-card" href="/docs/python/">
     <div class="docs-card-tag">SDKs &amp; Languages</div>
