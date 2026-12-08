@@ -75,7 +75,13 @@ const jsonLd =
         try {
           stored = localStorage.getItem("auditstream-theme");
         } catch (e) {}
-        var theme = stored === "dark" ? "dark" : "light";
+        // A choice made with the toggle wins; otherwise follow the operating system.
+        var theme =
+          stored === "dark" || stored === "light"
+            ? stored
+            : window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
         document.documentElement.dataset.theme = theme;
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", theme === "dark" ? "#0c0f13" : "#fafaf8");

@@ -7,7 +7,7 @@ eyebrow: SDKS & LANGUAGES · PYTHON
 ---
 
 <div class="docs-callout-info">
-  <strong>Python SDK 0.1:</strong> <a href="https://pypi.org/project/auditstream-sdk/"><code>auditstream-sdk</code></a> on PyPI, imported as <code>auditstream</code>, tags the writes of <code>psycopg</code> 3, <code>psycopg2</code>, SQLAlchemy 2.0 and 2.1, and Flask. <code>asyncpg</code>, FastAPI, Django and the LangGraph/PydanticAI helpers are planned. Capture runs in PostgreSQL triggers, so any other driver attributes writes with the standard library, as shown <a href="#without-the-sdk">below</a>.
+  <strong>Python SDK 0.1:</strong> <a href="https://pypi.org/project/auditstream-sdk/"><code>auditstream-sdk</code></a> on PyPI, imported as <code>auditstream</code>, tags the writes of <code>psycopg</code> 3 (sync and async), <code>psycopg2</code>, SQLAlchemy 2.0 and 2.1 on synchronous engines, and Flask. An async SQLAlchemy engine raises <code>UnsupportedDriverError</code>. <code>asyncpg</code>, FastAPI, Django and the LangGraph/PydanticAI helpers are planned. Capture runs in PostgreSQL triggers, so any other driver, <code>asyncpg</code> included, attributes writes with the standard library, as shown <a href="#without-the-sdk">below</a>.
 </div>
 
 ## Install
@@ -103,7 +103,7 @@ with AuditConnection.connect(DATABASE_URL, autocommit=True) as conn:
 
 ## SQLAlchemy and Flask
 
-- **SQLAlchemy 2.0 and 2.1** (`pip install "auditstream-sdk[sqlalchemy]"`): `instrument_engine(create_engine(...))` from `auditstream.sqlalchemy` tags ORM flushes, Core statements, savepoints and bulk operations on `psycopg` 3 or `psycopg2` with the scope active when they run. Flush or commit inside the scope. See the [SQLAlchemy guide](https://github.com/auditstream/auditstream-python/blob/main/docs/sqlalchemy.md).
+- **SQLAlchemy 2.0 and 2.1** (`pip install "auditstream-sdk[sqlalchemy]"`): `instrument_engine(create_engine(...))` from `auditstream.sqlalchemy` tags ORM flushes, Core statements, savepoints and bulk operations on synchronous `psycopg` 3 or `psycopg2` engines, with the scope active when they run. Flush or commit inside the scope. See the [SQLAlchemy guide](https://github.com/auditstream/auditstream-python/blob/main/docs/sqlalchemy.md).
 - **Flask** (`pip install "auditstream-sdk[flask]"`): `Auditstream(app, actor=..., sqlalchemy=db)` from `auditstream.flask` runs each request under the actor that your resolver returns, until the end of its response, with Flask-SQLAlchemy and Flask-Migrate. `required=True` answers 401 when the request has no actor. See the [Flask guide](https://github.com/auditstream/auditstream-python/blob/main/docs/flask.md).
 
 ## Without the SDK

@@ -18,7 +18,7 @@ Run migrations and `auditstream verify --fix` on a **direct (non-pooled)** conne
 | **Neon** (PostgreSQL&nbsp;18.7) | Trailing SQL comment | Run on 2026-12-08 with 0.2.9: 16 and 160 clients, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.9/poolers)). Run on 2026-11-30 with 0.2.3: 1,200 clients over at most 774 server sessions, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Non-superuser `CREATEROLE` migrations create the owner role automatically on PostgreSQL 16+. |
 | **Supabase** (PostgreSQL&nbsp;17.12) | Comment or JWT fallback | Supavisor in transaction mode, run on 2026-12-08 with 0.2.9: 16 and 150 clients, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.9/poolers)). Run on 2026-11-30 with 0.2.3: 150 clients over at most 16 server sessions, **0 failed, 0 leaks** ([output](https://github.com/auditstream/auditstream/tree/main/bench/results/0.2.3/poolers)). Named prepared statements fail on Supavisor with and without Auditstream. The CLI works through it from 0.2.4 on; earlier versions need session mode (port 5432). Without comment/`set_config`, falls back to `request.jwt.claims` `sub` (`actor_source = 'jwt'`). |
 | **AWS RDS Proxy** | Trailing SQL comment | **Not tested.** [AWS documents](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy-pinning.html) that `set_config(..., true)` pins the session and names no rule about comments for PostgreSQL. A statement over 16 KB pins it in any case. |
-| **Prisma Accelerate** | `auditTransaction()` (`set_config`) | **Not tested.** [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, not whether comments reach the database. [Retires on December 1, 2026](https://www.prisma.io/docs/accelerate) for databases outside Prisma Postgres. |
+| **Prisma Accelerate** | `auditTransaction()` (`set_config`) | **Not tested.** [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, not whether comments reach the database. |
 
 > **Engines not supported:** **MySQL** is [demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated); **Aurora DSQL** [has no triggers](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-postgresql-compatibility-unsupported-features.html); **CockroachDB** is not tested and [has no `TRUNCATE` triggers](https://www.cockroachlabs.com/docs/stable/triggers#known-limitations).
 
@@ -53,15 +53,14 @@ Instead, native cryptographic tamper-evidence is planned out-of-band in **v0.3**
 
 ## Supply-chain security
 
-Every release runs static analysis, memory-safety enforcement, and provenance checks across both repositories:
+The engine and the JS SDK run these checks. Each link opens the current result:
 
-| Check | Result | Verification |
+| Check | What it covers | Current result |
 | :--- | :--- | :--- |
-| **SonarCloud (Engine)** | On 2026-12-02: 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **95.3%** line coverage | [Engine report](https://sonarcloud.io/project/overview?id=auditstream_auditstream) |
-| **SonarCloud (JS SDK)** | On 2026-12-02: 0 bugs · 0 vulnerabilities · 0 smells (A/A/A), **97.5%** line coverage | [JS SDK report](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
-| **CodeQL (Rust & TS)** | Passing on `main` across engine and adapter repositories | [Engine](https://github.com/auditstream/auditstream/actions/workflows/github-code-scanning/codeql) · [JS&nbsp;SDK](https://github.com/auditstream/auditstream-js/actions/workflows/github-code-scanning/codeql) |
-| **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/auditstream-v0.2.9/Cargo.toml#L44-L45) |
-| **OpenSSF Scorecard** | On 2026-12-02: engine **6.2 / 10**, JS SDK **7.4 / 10** | [Engine](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream) · [JS&nbsp;SDK](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
+| **SonarCloud** | Bugs, vulnerabilities, code smells and line coverage | [Engine](https://sonarcloud.io/project/overview?id=auditstream_auditstream) · [JS&nbsp;SDK](https://sonarcloud.io/project/overview?id=auditstream_auditstream-js) |
+| **CodeQL (Rust & TS)** | Code scanning of the engine and the adapters | [Engine](https://github.com/auditstream/auditstream/actions/workflows/github-code-scanning/codeql) · [JS&nbsp;SDK](https://github.com/auditstream/auditstream-js/actions/workflows/github-code-scanning/codeql) |
+| **Memory safety** | Workspace-wide `unsafe_code = "forbid"` enforced at compile time | [`Cargo.toml`](https://github.com/auditstream/auditstream/blob/main/Cargo.toml) |
+| **OpenSSF Scorecard** | Supply-chain practices: pinned dependencies, branch protection, token permissions, signed releases | [Engine](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream) · [JS&nbsp;SDK](https://scorecard.dev/viewer/?uri=github.com/auditstream/auditstream-js) |
 | **Provenance & Docker** | SLSA Build Attestations, multi-arch (`amd64`/`arm64`) `distroless/static-debian12:nonroot` pinned by SHA-256 (`USER nonroot:nonroot`), npm Sigstore provenance | [Attestations](https://github.com/auditstream/auditstream/attestations) |
 
 > **Vulnerability disclosure:** Report security issues privately via [SECURITY.md](https://github.com/auditstream/auditstream/security/policy) (`security@auditstream.dev`, 3-business-day acknowledgment target).

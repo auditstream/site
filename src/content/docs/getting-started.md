@@ -16,19 +16,29 @@ eyebrow: GET STARTED · QUICKSTART
 
 Install the prebuilt `auditstream` v0.2.9 binary:
 
+Homebrew (macOS and Linux):
+
 ```bash
-# Shell (macOS and Linux)
+brew install auditstream/tap/auditstream
+```
+
+Shell installer (macOS and Linux):
+
+```bash
 REPO="https://github.com/auditstream/auditstream"
 curl --proto '=https' --tlsv1.2 -LsSf \
   "$REPO/releases/latest/download/auditstream-installer.sh" | sh
+```
 
-# Homebrew (macOS and Linux)
-brew install auditstream/tap/auditstream
+npm:
 
-# npm
+```bash
 npm install -g auditstream
+```
 
-# Docker (multi-arch linux/amd64 + linux/arm64, distroless non-root)
+Docker (linux/amd64 and linux/arm64, distroless, non-root):
+
+```bash
 docker run --rm ghcr.io/auditstream/auditstream:latest --version
 ```
 
@@ -219,5 +229,5 @@ auditstream export \
 | **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.7.4`) |
 | **Prisma** | **7.1+ (`7.x`)** | Official SQL comments plugin; Prisma 6 unsupported |
 | **Drizzle** | **0.45.2+ and 1.0 release candidates** | `auditComment()` on 1.0; `/pg`, `/postgres-js`, `/neon-http` on both; in CI on the oldest and the newest of each |
-| **Python SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1, Flask ([Python](/docs/python/)) |
+| **Python SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1 (synchronous engines), Flask ([Python](/docs/python/)) |
 | **Runtimes** | Node, Bun, Deno, Workers | `AsyncLocalStorage.run()` only (Workers: `nodejs_als` or compat ≥ 2026-08-04) |

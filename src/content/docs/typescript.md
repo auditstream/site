@@ -16,7 +16,7 @@ eyebrow: SDKS & LANGUAGES · TYPESCRIPT
   <a class="docs-card" href="/docs/typescript/prisma/">
     <div class="docs-card-tag">ORM Adapter</div>
     <div class="docs-card-title">Prisma</div>
-    <div class="docs-card-desc">Prisma 7 SQL comments plugin plus transaction-local set_config fallback for Accelerate.</div>
+    <div class="docs-card-desc">Prisma 7 SQL comments plugin plus a transaction-local set_config fallback.</div>
   </a>
   <a class="docs-card" href="/docs/typescript/drizzle/">
     <div class="docs-card-tag">ORM Adapter</div>

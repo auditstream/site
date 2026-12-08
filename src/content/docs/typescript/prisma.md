@@ -1,6 +1,6 @@
 ---
 title: Prisma
-description: Attach Auditstream actors to Prisma 7 queries with the official SQL comments plugin or transaction-local set_config fallback for Accelerate.
+description: Attach Auditstream actors to Prisma 7 queries with the official SQL comments plugin, or a transaction-local set_config fallback.
 section: SDKs & Languages
 parent: typescript
 order: 3.1
@@ -76,9 +76,9 @@ await audit.as(
 
 > **Prepared statement rule:** Never set `statementNameGenerator` on `PrismaPg` when using SQL comments — per-actor comments would allocate a distinct named prepared statement per actor.
 
-## Prisma Accelerate fallback
+## `set_config` fallback
 
-[Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL under Prisma Accelerate, not whether comments reach the database, and Auditstream does not test it. Accelerate [retires on December 1, 2026](https://www.prisma.io/docs/accelerate) for databases outside Prisma Postgres. Use `auditTransaction()` from `@auditstream/prisma` to inject the current actor via transaction-local `set_config('auditstream.actor', ..., true)`:
+Where SQL comments may not reach PostgreSQL, use `auditTransaction()` from `@auditstream/prisma`. It sets the current actor with a transaction-local `set_config('auditstream.actor', ..., true)` instead of a comment. Prisma Accelerate is one such setup: [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, and Auditstream does not test it.
 
 ```ts
 import { audit } from "@auditstream/node";

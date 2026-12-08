@@ -1,7 +1,7 @@
 {
   "name": "Auditstream",
   "short_name": "Auditstream",
-  "description": "Open-source database audit trail engine written in Rust.",
+  "description": "Open-source audit trail engine for PostgreSQL, written in Rust.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fafaf8",
