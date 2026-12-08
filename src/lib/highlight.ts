@@ -7,7 +7,7 @@ function getHighlighter() {
   if (!highlighterPromise) {
     highlighterPromise = createHighlighter({
       themes: [auditstreamLight as any],
-      langs: ["sql", "ts", "typescript", "json", "bash", "shell", "rust", "toml"],
+      langs: ["sql", "ts", "typescript", "json", "bash", "shell", "rust", "toml", "python"],
     });
   }
   return highlighterPromise;
@@ -25,7 +25,7 @@ const COLOR_TO_CLASS: Record<string, string> = {
 
 export async function highlightCode(
   code: string,
-  lang: "sql" | "ts" | "json" | "bash" | "rust" | "toml" = "ts",
+  lang: "sql" | "ts" | "json" | "bash" | "rust" | "toml" | "python" = "ts",
   options?: { lineNumbers?: boolean; highlightAuditComment?: boolean }
 ): Promise<string> {
   const highlighter = await getHighlighter();
