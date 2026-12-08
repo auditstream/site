@@ -1,12 +1,9 @@
 ---
 title: Plain SQL
 description: Attribute PostgreSQL writes from Go, Ruby, Java, psql, or any SQL client using trailing base64url comments, transaction-local set_config, or log_event().
-section: SDKs & Languages
-order: 5
-eyebrow: SDKS & LANGUAGES · PLAIN SQL
 ---
 
-Any language or SQL client (Go, Ruby, Java, Rust, `psql`) can attribute writes; keep payloads IDs-only and under **512 UTF-8 bytes** ([Wire Format & Spec](/docs/contract/)).
+Any language or SQL client (Go, Ruby, Java, Rust, `psql`) can attribute writes; keep payloads IDs-only and under **512 UTF-8 bytes** ([Wire Format & Spec](/docs/wire-format/)).
 
 ## Trailing SQL comment
 

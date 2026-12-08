@@ -1,15 +1,15 @@
 ---
 import BrandMark from "./BrandMark.astro";
+import { type NavLink, TOP_NAV, activeLink } from "../data/nav";
 
 interface Props {
   currentPath?: string;
 }
 const { currentPath = "/" } = Astro.props;
-const isBenchmarks = currentPath.startsWith("/docs/evidence");
-const isRoadmap = currentPath.startsWith("/docs/roadmap");
-const isGettingStarted = currentPath.startsWith("/docs/getting-started");
-const isDocs = currentPath.startsWith("/docs") && !isBenchmarks && !isRoadmap;
-const isMobileDocs = isDocs && !isGettingStarted;
+// Docs is current on every docs page except those that have their own link, such as Compare and Benchmarks:
+// "page" on the page the link opens, "true" on the other pages of its section.
+const active = activeLink(currentPath, TOP_NAV);
+const current = (link: NavLink) => (link !== active ? undefined : link.href === currentPath ? "page" : "true");
 ---
 
 <header class="nav">
@@ -21,17 +21,15 @@ const isMobileDocs = isDocs && !isGettingStarted;
 
     <div class="nav-right">
       <nav class="nav-links" aria-label="Primary">
-        <a href="/docs/" aria-current={isDocs ? "page" : undefined}>Docs</a>
-        <a href="/docs/evidence/" aria-current={isBenchmarks ? "page" : undefined}>Benchmarks</a>
-        <a href="/docs/roadmap/" aria-current={isRoadmap ? "page" : undefined}>Roadmap</a>
-        <a
-          href="https://github.com/auditstream/auditstream"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="nav-ext"
-        >
-          GitHub <span aria-hidden="true">↗</span>
-        </a>
+        {TOP_NAV.map((link) =>
+          link.external ? (
+            <a href={link.href} target="_blank" rel="noopener noreferrer" class="nav-ext">
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <a href={link.href} aria-current={current(link)}>{link.label}</a>
+          ),
+        )}
       </nav>
 
       <div class="nav-actions">
@@ -130,14 +128,16 @@ const isMobileDocs = isDocs && !isGettingStarted;
 
   <nav id="mobile-nav-drawer" class="mobile-drawer" hidden aria-label="Mobile navigation">
     <div class="shell mobile-drawer-inner">
-      <a href="/docs/" aria-current={isMobileDocs ? "page" : undefined}>Docs</a>
-      <a href="/docs/getting-started/" aria-current={isGettingStarted ? "page" : undefined}>Getting Started</a>
-      <a href="/docs/evidence/" aria-current={isBenchmarks ? "page" : undefined}>Benchmarks</a>
-      <a href="/docs/roadmap/" aria-current={isRoadmap ? "page" : undefined}>Roadmap</a>
-      <a href="https://github.com/auditstream/auditstream" target="_blank" rel="noopener noreferrer">
-        <span>GitHub</span>
-        <span aria-hidden="true" class="drawer-ext">↗</span>
-      </a>
+      {TOP_NAV.map((link) =>
+        link.external ? (
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            <span>{link.label}</span>
+            <span aria-hidden="true" class="drawer-ext">↗</span>
+          </a>
+        ) : (
+          <a href={link.href} aria-current={current(link)}>{link.label}</a>
+        ),
+      )}
     </div>
   </nav>
 </header>
@@ -221,7 +221,7 @@ const isMobileDocs = isDocs && !isGettingStarted;
   }
 
   .mobile-drawer-inner a:hover,
-  .mobile-drawer-inner a[aria-current="page"] {
+  .mobile-drawer-inner a[aria-current] {
     color: var(--accent);
   }
 

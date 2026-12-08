@@ -1,7 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import BaseLayout from "./BaseLayout.astro";
 import BrandMark from "../components/BrandMark.astro";
+import { FOOTER } from "../data/nav";
+import { docsNav } from "../lib/docs-nav";
 
 interface Heading {
   depth: number;
@@ -12,46 +13,27 @@ interface Heading {
 interface Props {
   title: string;
   description: string;
-  eyebrow?: string;
   currentSlug: string;
   headings: Heading[];
 }
 
 const { title, description, currentSlug, headings } = Astro.props;
 
-const allDocs = (await getCollection("docs")).sort((a, b) => a.data.order - b.data.order);
-const sectionOrder = ["Get Started", "SDKs & Languages", "Operate", "Reference"] as const;
-const grouped = sectionOrder
-  .map((sec) => {
-    const secItems = allDocs.filter((d) => d.data.section === sec);
-    const roots = secItems
-      .filter((d) => !d.data.parent)
-      .map((root) => ({
-        entry: root,
-        children: secItems.filter((d) => d.data.parent === root.id),
-      }));
-    return {
-      section: sec,
-      items: roots,
-    };
-  })
-  .filter((g) => g.items.length > 0);
-
-const currentIdx = allDocs.findIndex((d) => d.id === currentSlug);
-const prevDoc = currentIdx > 0 ? allDocs[currentIdx - 1] : null;
-const nextDoc = currentIdx >= 0 && currentIdx < allDocs.length - 1 ? allDocs[currentIdx + 1] : null;
+// The sidebar and the pager follow src/data/nav.ts, which fails the build when a page is missing from it.
+const { groups, pages } = await docsNav();
+const currentIdx = pages.findIndex((page) => page.slug === currentSlug);
+if (currentIdx < 0) throw new Error(`src/data/nav.ts does not list the page "${currentSlug}".`);
+const current = pages[currentIdx];
+const prevPage = pages[currentIdx - 1] ?? null;
+const nextPage = pages[currentIdx + 1] ?? null;
 
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
-
-function docHref(id: string) {
-  return id === "index" ? "/docs/" : `/docs/${id}/`;
-}
 ---
 
 <BaseLayout
   title={`${title} — Auditstream Docs`}
   description={description}
-  currentPath={docHref(currentSlug)}
+  currentPath={current.href}
   showProgress={true}
 >
   <div class="docs-frame docs-layout">
@@ -67,32 +49,29 @@ function docHref(id: string) {
           </span>
         </summary>
         <nav class="docs-sidebar-mobile-list" aria-label="Documentation sections">
-          {grouped.map((g) => (
+          {groups.map((group) => (
             <div class="docs-group">
-              <div class="docs-group-title">{g.section}</div>
+              <div class="docs-group-title">{group.title}</div>
               <ul>
-                {g.items.map(({ entry: item, children }) => {
-                  const hasActiveChild = children.some((c) => c.id === currentSlug);
+                {group.pages.map((page) => {
+                  const hasActiveChild = page.children.some((child) => child.slug === currentSlug);
                   return (
                     <li>
                       <a
-                        href={docHref(item.id)}
-                        aria-current={item.id === currentSlug ? "page" : undefined}
+                        href={page.href}
+                        aria-current={page.slug === currentSlug ? "page" : undefined}
                         class={hasActiveChild ? "is-ancestor" : undefined}
                       >
-                        <span>{item.data.title}</span>
-                        {item.data.badge && <span class="docs-nav-badge">{item.data.badge}</span>}
+                        <span>{page.title}</span>
+                        {page.doc.data.badge && <span class="docs-nav-badge">{page.doc.data.badge}</span>}
                       </a>
-                      {children.length > 0 && (
+                      {page.children.length > 0 && (
                         <ul class="docs-subnav">
-                          {children.map((child) => (
+                          {page.children.map((child) => (
                             <li>
-                              <a
-                                href={docHref(child.id)}
-                                aria-current={child.id === currentSlug ? "page" : undefined}
-                              >
-                                <span>{child.data.title}</span>
-                                {child.data.badge && <span class="docs-nav-badge">{child.data.badge}</span>}
+                              <a href={child.href} aria-current={child.slug === currentSlug ? "page" : undefined}>
+                                <span>{child.title}</span>
+                                {child.doc.data.badge && <span class="docs-nav-badge">{child.doc.data.badge}</span>}
                               </a>
                             </li>
                           ))}
@@ -109,32 +88,29 @@ function docHref(id: string) {
 
       <!-- Desktop permanent sidebar (>= 960px, pure CSS, zero JS / zero SSR flash) -->
       <nav class="docs-sidebar-nav" aria-label="Documentation sections">
-        {grouped.map((g) => (
+        {groups.map((group) => (
           <div class="docs-group">
-            <div class="docs-group-title">{g.section}</div>
+            <div class="docs-group-title">{group.title}</div>
             <ul>
-              {g.items.map(({ entry: item, children }) => {
-                const hasActiveChild = children.some((c) => c.id === currentSlug);
+              {group.pages.map((page) => {
+                const hasActiveChild = page.children.some((child) => child.slug === currentSlug);
                 return (
                   <li>
                     <a
-                      href={docHref(item.id)}
-                      aria-current={item.id === currentSlug ? "page" : undefined}
+                      href={page.href}
+                      aria-current={page.slug === currentSlug ? "page" : undefined}
                       class={hasActiveChild ? "is-ancestor" : undefined}
                     >
-                      <span>{item.data.title}</span>
-                      {item.data.badge && <span class="docs-nav-badge">{item.data.badge}</span>}
+                      <span>{page.title}</span>
+                      {page.doc.data.badge && <span class="docs-nav-badge">{page.doc.data.badge}</span>}
                     </a>
-                    {children.length > 0 && (
+                    {page.children.length > 0 && (
                       <ul class="docs-subnav">
-                        {children.map((child) => (
+                        {page.children.map((child) => (
                           <li>
-                            <a
-                              href={docHref(child.id)}
-                              aria-current={child.id === currentSlug ? "page" : undefined}
-                            >
-                              <span>{child.data.title}</span>
-                              {child.data.badge && <span class="docs-nav-badge">{child.data.badge}</span>}
+                            <a href={child.href} aria-current={child.slug === currentSlug ? "page" : undefined}>
+                              <span>{child.title}</span>
+                              {child.doc.data.badge && <span class="docs-nav-badge">{child.doc.data.badge}</span>}
                             </a>
                           </li>
                         ))}
@@ -147,6 +123,17 @@ function docHref(id: string) {
           </div>
         ))}
       </nav>
+      <script is:inline>
+        // The desktop sidebar scrolls on its own: show the current page, which may sit below its fold (Evaluate).
+        (() => {
+          const nav = document.querySelector(".docs-sidebar-nav");
+          const link = nav?.querySelector('a[aria-current="page"]');
+          if (!nav || !link || nav.scrollHeight <= nav.clientHeight) return;
+          const box = nav.getBoundingClientRect();
+          const at = link.getBoundingClientRect();
+          if (at.top < box.top || at.bottom > box.bottom) nav.scrollTop += at.top - box.top - nav.clientHeight / 3;
+        })();
+      </script>
     </aside>
 
     <main id="main-content" class="docs-main">
@@ -181,18 +168,18 @@ function docHref(id: string) {
         </div>
 
         <nav class="docs-pager" aria-label="Adjacent pages">
-          {prevDoc ? (
-            <a href={docHref(prevDoc.id)} class="pager-card">
+          {prevPage ? (
+            <a href={prevPage.href} class="pager-card">
               <span class="pager-dir mono">← Previous</span>
-              <strong>{prevDoc.data.title}</strong>
+              <strong>{prevPage.title}</strong>
             </a>
           ) : (
             <div />
           )}
-          {nextDoc ? (
-            <a href={docHref(nextDoc.id)} class="pager-card pager-next">
+          {nextPage ? (
+            <a href={nextPage.href} class="pager-card pager-next">
               <span class="pager-dir mono">Next →</span>
-              <strong>{nextDoc.data.title}</strong>
+              <strong>{nextPage.title}</strong>
             </a>
           ) : (
             <div />
@@ -223,15 +210,17 @@ function docHref(id: string) {
         <BrandMark size={18} />
         <span>Auditstream</span>
       </a>
-      <div class="docs-footer-links">
-        <a href="/docs/">Docs</a>
-        <a href="/docs/evidence/">Benchmarks</a>
-        <a href="/docs/roadmap/">Roadmap</a>
-        <a href="https://github.com/auditstream/auditstream" target="_blank" rel="noopener noreferrer">Engine</a>
-        <a href="https://github.com/auditstream/auditstream-js" target="_blank" rel="noopener noreferrer">JS SDK</a>
-        <a href="https://github.com/auditstream/auditstream/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
-        <a href="https://github.com/auditstream/auditstream/security/policy" target="_blank" rel="noopener noreferrer">Security</a>
-      </div>
+      <nav class="docs-footer-links" aria-label="Footer">
+        {FOOTER.map((link) =>
+          link.external ? (
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <a href={link.href}>{link.label}</a>
+          ),
+        )}
+      </nav>
     </div>
   </footer>
 </BaseLayout>
@@ -425,6 +414,12 @@ function docHref(id: string) {
   .docs-sidebar a:hover,
   .docs-toc a:hover {
     color: var(--ink);
+  }
+
+  /* The sidebar and the TOC scroll on their own, which would clip a ring drawn outside the link. */
+  .docs-sidebar a:focus-visible,
+  .docs-toc a:focus-visible {
+    outline-offset: -2px;
   }
 
   .docs-sidebar a[aria-current="page"],

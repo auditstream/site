@@ -1,10 +1,6 @@
 ---
 title: Prisma
 description: Attach Auditstream actors to Prisma 7 queries with the official SQL comments plugin, or a transaction-local set_config fallback.
-section: SDKs & Languages
-parent: typescript
-order: 3.1
-eyebrow: TYPESCRIPT · PRISMA
 ---
 
 `@auditstream/prisma` integrates with Prisma 7's official SQL comments plugin so every awaited query inside an `audit.as()` scope carries the active actor into PostgreSQL triggers — with zero explicit transaction wrapper.

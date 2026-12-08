@@ -1,9 +1,6 @@
 ---
 title: Overview
 description: Database-level audit trails — triggers capture every row change; your application only passes who acted.
-section: Get Started
-order: 1
-eyebrow: GET STARTED · OVERVIEW
 ---
 
 <div class="docs-meta-pills" aria-label="Current releases">
@@ -12,7 +9,7 @@ eyebrow: GET STARTED · OVERVIEW
   <span class="docs-meta-pill"><strong>Python SDK</strong> v{{python}}</span>
 </div>
 
-Auditstream is MIT-licensed and pre-1.0: until 1.0, a minor release can break compatibility. The CLI and the SDKs release separately, and the [specification](/docs/contract/) of the wire format they share is versioned on its own, at v{{spec}}.
+Auditstream is MIT-licensed and pre-1.0: until 1.0, a minor release can break compatibility. The CLI and the SDKs release separately, and the [specification](/docs/wire-format/) of the wire format they share is versioned on its own, at v{{spec}}.
 
 <div class="docs-steps">
   <div class="docs-step">
@@ -34,16 +31,16 @@ Auditstream is MIT-licensed and pre-1.0: until 1.0, a minor release can break co
 
 ## Where to start
 
-- **Evaluate:** [Comparisons](/docs/compare/), [Benchmarks & Limits](/docs/evidence/), [Security](/docs/security/)
+- **Evaluate:** [Comparisons](/docs/compare/), [Benchmarks & Limits](/docs/benchmarks/), [Security](/docs/security/)
 - **Integrate:** [Getting Started](/docs/getting-started/), then [TypeScript](/docs/typescript/), [Python](/docs/python/) or [Plain SQL](/docs/plain-sql/)
-- **Operate:** [CLI & day-2 operations](/docs/cli/), [Poolers & roles](/docs/cloud-and-security/#connection-poolers)
+- **Operate:** [CLI & day-2 operations](/docs/cli/), [Poolers & roles](/docs/poolers/#connection-poolers)
 
 ## Compatibility
 
 | Stack | Support |
 | :--- | :--- |
 | **PostgreSQL** | 15–19, each major tested in CI. MySQL is [not supported](/docs/roadmap/#out-of-scope-and-demand-gated). |
-| **Poolers** | PgBouncer, Neon and Supabase Supavisor, tested ([details](/docs/cloud-and-security/#connection-poolers)) |
+| **Poolers** | PgBouncer, Neon and Supabase Supavisor, tested ([details](/docs/poolers/#connection-poolers)) |
 | **Node.js** | 22.12+; also Bun, Deno and Cloudflare Workers |
 | **Prisma** | 7.1+ (7.x) |
 | **Drizzle** | 0.45.2+ and 1.x |

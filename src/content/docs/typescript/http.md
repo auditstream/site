@@ -1,10 +1,6 @@
 ---
 title: Hono & Express
 description: Attribute PostgreSQL audit trails in Hono and Express apps by binding the request actor once at your HTTP boundary with @auditstream/node.
-section: SDKs & Languages
-parent: typescript
-order: 3.4
-eyebrow: TYPESCRIPT · HONO & EXPRESS
 ---
 
 Auditstream is an open-source database audit trail engine written in Rust. Its CLI generates PostgreSQL triggers that record who changed which row, with before and after values; `@auditstream/node` is a pure-ESM TypeScript package that binds the request actor (a signed-in user, API key, service, or AI agent) once per request so your database adapter tags downstream SQL with it.

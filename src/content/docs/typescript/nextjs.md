@@ -1,10 +1,6 @@
 ---
 title: Next.js
 description: Bind authenticated users and AI agents in Next.js 16 Route Handlers and Server Actions with @auditstream/node/next.
-section: SDKs & Languages
-parent: typescript
-order: 3.3
-eyebrow: TYPESCRIPT · NEXT.JS
 ---
 
 `@auditstream/node/next` provides wrappers for Route Handlers and Server Actions so every awaited [Prisma](/docs/typescript/prisma/) or [Drizzle](/docs/typescript/drizzle/) mutation automatically inherits the verified session actor.

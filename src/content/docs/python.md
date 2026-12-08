@@ -1,9 +1,6 @@
 ---
 title: Python
 description: Attribute PostgreSQL writes from Python with the auditstream-sdk package (psycopg 3, psycopg2, SQLAlchemy and Flask), or from any driver with the standard library.
-section: SDKs & Languages
-order: 4
-eyebrow: SDKS & LANGUAGES · PYTHON
 ---
 
 <div class="docs-callout-info">

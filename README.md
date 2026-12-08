@@ -27,6 +27,8 @@ pnpm preview   # preview dist/ locally (including live Pagefind search)
 
 CI runs what the pages show. `snippets/` compiles and runs the TypeScript with the published SDK and runs the Python, `scripts/run-quickstart.mjs` runs each tab of the home page, `scripts/run-demo.mjs` runs the local demo of Getting Started and the plain SQL page, `scripts/run-install.mjs` installs the CLI on macOS and Windows, and `scripts/run-export.mjs` runs it there against PostgreSQL. A new TypeScript or Python snippet needs a line in `snippets/run.mjs`.
 
+The navigation lives in one file, `src/data/nav.ts`: the sidebar groups and their order (which also give the Previous/Next order and the sections of `llms.txt`), the top nav, the footer, and the quick links of search and the 404 page. A page under `src/content/docs/` that the sidebar does not list fails the build. When you rename a page, add a 301 from its old URL to `public/_redirects`.
+
 The build writes `/llms.txt` and `/llms-full.txt` from the same pages for coding agents, and `scripts/check-llms.mjs` checks them. The rules for agents are in `src/lib/llms.ts`.
 
 The versions that the pages show and the headline benchmark figures live in one file, `src/data/facts.json`. Pages write `{{cli}}`, `{{sdk}}`, `{{python}}`, `{{spec}}` or `{{bench.lookup}}`, and the build fills them in (`src/lib/facts.mjs`). After a release, update `src/data/facts.json` and `snippets/package.json`; after a new benchmark run, update `src/data/facts.json` and Benchmarks & Limits.

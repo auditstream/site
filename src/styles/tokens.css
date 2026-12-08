@@ -599,11 +599,11 @@ html::-webkit-scrollbar-thumb,
 }
 
 .nav-links a:hover,
-.nav-links a[aria-current="page"] {
+.nav-links a[aria-current] {
   color: var(--ink);
 }
 
-.nav-links a[aria-current="page"] {
+.nav-links a[aria-current] {
   color: var(--accent);
 }
 

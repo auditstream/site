@@ -1,6 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BrandMark from "../components/BrandMark.astro";
+import { FOOTER, QUICK_LINKS } from "../data/nav";
+import { docsNav } from "../lib/docs-nav";
+
+const { pages } = await docsNav();
+const popular = QUICK_LINKS.map((slug) => pages.find((page) => page.slug === slug)).filter((page) => page !== undefined);
 ---
 
 <BaseLayout
@@ -30,12 +35,7 @@ import BrandMark from "../components/BrandMark.astro";
           </div>
 
           <nav class="nf-links" aria-label="Popular documentation pages">
-            <a href="/docs/getting-started/">Getting Started</a>
-            <a href="/docs/typescript/">TypeScript SDK</a>
-            <a href="/docs/python/">Python</a>
-            <a href="/docs/cli/">CLI &amp; Day-2 Ops</a>
-            <a href="/docs/evidence/">Benchmarks</a>
-            <a href="/docs/roadmap/">Roadmap</a>
+            {popular.map((page) => <a href={page.href}>{page.title}</a>)}
           </nav>
         </div>
       </div>
@@ -50,16 +50,15 @@ import BrandMark from "../components/BrandMark.astro";
       </a>
       <nav class="nf-footer-links" aria-label="Footer">
         <a href="/">Home</a>
-        <a href="/docs/">Docs</a>
-        <a href="/docs/evidence/">Benchmarks</a>
-        <a href="/docs/roadmap/">Roadmap</a>
-        <a
-          href="https://github.com/auditstream/auditstream"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub <span aria-hidden="true">↗</span>
-        </a>
+        {FOOTER.map((link) =>
+          link.external ? (
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label} <span aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <a href={link.href}>{link.label}</a>
+          ),
+        )}
       </nav>
     </div>
   </footer>

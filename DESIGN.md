@@ -263,7 +263,7 @@ Surfaces remain completely flat at rest, separated by `1px` hairlines (`#e6e6df`
 
 ### Navigation & BrandMark
 - **BrandMark (`E4+ · Eco Duplo`):** Geometric `256×256` SVG emblem (`src/components/BrandMark.astro`) combining a leading Editorial Cobalt (`var(--accent)`) tilted crescent echo with a primary slate (`currentColor`) monolith cut by two parallel ledger slots (`fill-rule="evenodd"`), paired with `Auditstream` in header and footer lockups.
-- **Desktop:** Sticky translucent warm paper header (`rgba(250, 250, 248, 0.88)` + `backdrop-filter: blur(12px)`), `E4+ · Eco Duplo` BrandMark + `Auditstream` on left, strictly 4 links (`Docs`, `Benchmarks`, `Roadmap`, `GitHub ↗`) + `Search ⌘K` chip and theme toggle on right.
+- **Desktop:** Sticky translucent warm paper header (`rgba(250, 250, 248, 0.88)` + `backdrop-filter: blur(12px)`), `E4+ · Eco Duplo` BrandMark + `Auditstream` on left, strictly 4 links (`Docs`, `Compare`, `Benchmarks`, `GitHub ↗`, from `TOP_NAV` in `src/data/nav.ts`) + `Search ⌘K` chip and theme toggle on right. Status & roadmap, Security and the MIT License are in the footer.
 - **Mobile (`<= 768px`):** `44×44px` Search and Menu drawer controls with `Escape` and outside-click dismissal.
 
 ### Editorial Docs Components

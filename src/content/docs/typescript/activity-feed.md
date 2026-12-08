@@ -1,10 +1,6 @@
 ---
 title: Activity Feed (BFF)
 description: Build a secure, keyset-paginated Activity Feed with audit.query(), allowlisted DTO projection, and server-side actor resolution — without a UI package dependency.
-section: SDKs & Languages
-parent: typescript
-order: 3.5
-eyebrow: TYPESCRIPT · ACTIVITY FEED
 ---
 
 Auditstream intentionally does **not** ship a styled `@auditstream/react` component package ([ADR-0009](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0009-no-ui-package-or-in-db-partition-sealing.md)). Keeping `@auditstream/node` zero-dependency and strictly server-side avoids coupling your design system to third-party UI code and prevents raw `HistoryEntry` database rows from leaking to browsers.

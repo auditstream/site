@@ -1,9 +1,6 @@
 ---
 title: CLI & Day-2 Operations
 description: Set up capture, keep partitions ahead, check drift in CI, and read or export the history.
-section: Operate
-order: 6
-eyebrow: OPERATE · CLI
 ---
 
 The `auditstream` CLI is a single binary. It reads `./auditstream.toml` and connects to the database in `AUDITSTREAM_DATABASE_URL`; use `sslmode=verify-full` for a remote host. Data goes to stdout, logs to stderr.

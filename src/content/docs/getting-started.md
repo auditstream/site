@@ -1,9 +1,6 @@
 ---
 title: Getting Started
 description: See a change recorded with its actor, then install the CLI and wire your application.
-section: Get Started
-order: 2
-eyebrow: GET STARTED · QUICKSTART
 ---
 
 First check that your stack is in the [compatibility table](/docs/#compatibility).

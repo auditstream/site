@@ -1,9 +1,6 @@
 ---
 title: Status & roadmap
 description: What Auditstream supports today, what comes next, and what is not planned.
-section: Reference
-order: 12
-eyebrow: REFERENCE · STATUS
 ---
 
 Auditstream is not at 1.0 yet: a minor release can change an API. Each linked issue holds the design and the live status.
@@ -14,7 +11,7 @@ Auditstream is not at 1.0 yet: a minor release can change an API. Each linked is
 - Migrations for Prisma, Drizzle, plain SQL and Alembic, including Flask-Migrate.
 - The [TypeScript SDK](/docs/typescript/): `@auditstream/node`, `@auditstream/prisma` and `@auditstream/drizzle`.
 - The [Python SDK](/docs/python/), `auditstream-sdk`: the core package, SQLAlchemy on psycopg 3 or psycopg2 (synchronous engines), and Flask.
-- Any other client that follows the [wire format](/docs/contract/) ([Plain SQL](/docs/plain-sql/)).
+- Any other client that follows the [wire format](/docs/wire-format/) ([Plain SQL](/docs/plain-sql/)).
 - A GitHub Action that installs the CLI for `verify` in CI.
 
 Changelogs: [engine](https://github.com/auditstream/auditstream/releases), [TypeScript](https://github.com/auditstream/auditstream-js/releases), [Python](https://github.com/auditstream/auditstream-python/blob/main/CHANGELOG.md). After a CLI upgrade, run `auditstream init` again.

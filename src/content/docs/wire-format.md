@@ -1,9 +1,6 @@
 ---
 title: Wire Format & Spec
 description: Actor JSON schema, unpadded base64url SQL comment transport, strict validation rules, and language-neutral conformance fixtures.
-section: Reference
-order: 9
-eyebrow: REFERENCE · WIRE FORMAT
 ---
 
 Any language, ORM, or SQL client that emits this wire format works natively with Auditstream's PostgreSQL triggers and CLI.

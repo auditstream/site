@@ -4,3 +4,9 @@
 /roadmap/ /docs/roadmap/ 301
 /discord https://discord.gg/6Hh8MMnYtr 302
 /discord/ https://discord.gg/6Hh8MMnYtr 302
+/docs/evidence /docs/benchmarks/ 301
+/docs/evidence/ /docs/benchmarks/ 301
+/docs/contract /docs/wire-format/ 301
+/docs/contract/ /docs/wire-format/ 301
+/docs/cloud-and-security /docs/poolers/ 301
+/docs/cloud-and-security/ /docs/poolers/ 301

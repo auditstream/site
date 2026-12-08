@@ -1,9 +1,6 @@
 ---
 title: Benchmarks & Limits
 description: What capture costs per row, what limits your writes, which poolers pass the test suite, and the limits of Auditstream.
-section: Reference
-order: 10
-eyebrow: REFERENCE · BENCHMARKS
 ---
 
 Capture runs inside the writing transaction, so it costs CPU. When commits wait for the disk, the wait hides that cost. Each figure names its release and date, and links its raw output.
