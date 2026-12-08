@@ -44,6 +44,11 @@
   --before-bg: #fef2f2;
   --before-border: rgba(185, 28, 28, 0.20);
 
+  /* Docs content: inline code tinted only a little off the paper, and warnings (security and
+     data-loss rules) in the vermilion of error markers. --warn follows --before in both themes. */
+  --code-inline-bg: #f2f1ec;
+  --warn: var(--before);
+
   /* Architectural Geometry */
   --radius-sm: 6px;
   --radius-md: 10px;
@@ -102,6 +107,8 @@
   --before: #f87171;
   --before-bg: #2b1417;
   --before-border: rgba(248, 113, 113, 0.30);
+
+  --code-inline-bg: #161c25;
 
   --shadow-focal: 0 1px 2px rgba(0, 0, 0, 0.38), 0 22px 52px -18px rgba(0, 0, 0, 0.72);
 

@@ -2,6 +2,7 @@ import { defineConfig, passthroughImageService } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { auditstreamDark, auditstreamLight } from "./src/styles/shiki-themes.mjs";
 import { remarkFacts } from "./src/lib/facts.mjs";
+import { rehypeCallouts, rehypeTables } from "./src/lib/rehype-content.mjs";
 
 function extractText(node) {
   if (!node) return "";
@@ -25,34 +26,6 @@ function createSlugger() {
     const count = seen.get(base) || 0;
     seen.set(base, count + 1);
     return count === 0 ? base : `${base}-${count}`;
-  };
-}
-
-// Wrap markdown <table> elements in a keyboard-scrollable container at build time (0 KB client JS)
-function rehypeWrapTables() {
-  return (tree) => {
-    const visit = (node) => {
-      if (!node || !Array.isArray(node.children)) return;
-      for (let i = 0; i < node.children.length; i++) {
-        const child = node.children[i];
-        if (child.type === "element" && child.tagName === "table") {
-          node.children[i] = {
-            type: "element",
-            tagName: "div",
-            properties: {
-              className: ["table-wrap"],
-              tabIndex: 0,
-              role: "region",
-              "aria-label": "Scrollable reference table",
-            },
-            children: [child],
-          };
-        } else {
-          visit(child);
-        }
-      }
-    };
-    visit(tree);
   };
 }
 
@@ -177,7 +150,7 @@ export default defineConfig({
   integrations: [sitemap()],
   markdown: {
     remarkPlugins: [remarkFacts],
-    rehypePlugins: [rehypeWrapTables, rehypeCodeFrames, rehypeInlineCode],
+    rehypePlugins: [rehypeCallouts, rehypeTables, rehypeCodeFrames, rehypeInlineCode],
     shikiConfig: {
       themes: {
         light: auditstreamLight,
