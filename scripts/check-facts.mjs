@@ -6,7 +6,8 @@ import { globSync, readFileSync } from "node:fs";
 const tags = execFileSync("git", ["ls-remote", "--tags", "https://github.com/auditstream/auditstream"], { encoding: "utf8" });
 const tagged = (prefix) => [...tags.matchAll(new RegExp(`refs/tags/${prefix}-v(\\d+\\.\\d+\\.\\d+)$`, "gm"))].map(([, version]) => version);
 const npm = await fetch("https://registry.npmjs.org/@auditstream/node").then((response) => response.json());
-const released = { cli: tagged("auditstream"), spec: tagged("spec"), sdk: Object.keys(npm.versions) };
+const pypi = await fetch("https://pypi.org/pypi/auditstream-sdk/json").then((response) => response.json());
+const released = { cli: tagged("auditstream"), spec: tagged("spec"), sdk: Object.keys(npm.versions), python: Object.keys(pypi.releases) };
 
 const order = (version) => version.split(".").reduce((sum, part) => sum * 1000 + Number(part), 0);
 const latest = Object.fromEntries(
@@ -30,6 +31,7 @@ const current = [
   ["sdk", `[Pp]ackages? \\(v${V}\\)`],
   ["sdk", `SDK \\(\`v${V}\`\\)`],
   ["sdk", `"@auditstream/\\w+": "${V}"`],
+  ["python", `<strong>Python SDK</strong> v${V}`],
   ["spec", `spec-v${V}`],
   ["spec", `[Ss]pecification \\(\`v${V}\``],
 ];

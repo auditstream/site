@@ -72,7 +72,7 @@ jobs:
           cache-dependency-path: snippets/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
-      - run: python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]==3.3.9'
+      - run: python3 -m venv .venv && .venv/bin/pip install 'psycopg[binary]==3.3.9' 'auditstream-sdk[psycopg]==0.1.0'
       - run: pnpm run run-all
         env:
           PYTHON: .venv/bin/python
