@@ -30,8 +30,6 @@ Without `--migrations`, `init` detects the format from your project. Apply the m
 
 When you add or remove an audited table or rename an excluded column, update `capture.tables` or `capture.exclude` and run `init` again. Run it also after you change how an audited table is partitioned, and after you upgrade the CLI. It writes one new migration and leaves the earlier ones alone. When nothing changed, it prints `up to date`.
 
-<div id="verify" class="anchor-alias"></div>
-
 ## Keep partitions ahead and check drift
 
 The history is stored in monthly partitions, and no daemon creates them. Schedule `verify --fix` at least once a month, as your migration role, on a direct connection. It creates partitions four months ahead, then runs every check:

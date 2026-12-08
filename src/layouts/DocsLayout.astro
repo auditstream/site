@@ -3,6 +3,7 @@ import BaseLayout from "./BaseLayout.astro";
 import BrandMark from "../components/BrandMark.astro";
 import { FOOTER } from "../data/nav";
 import { docsNav } from "../lib/docs-nav";
+import { movedAnchors } from "../lib/old-anchors.mjs";
 
 interface Heading {
   depth: number;
@@ -28,6 +29,9 @@ const prevPage = pages[currentIdx - 1] ?? null;
 const nextPage = pages[currentIdx + 1] ?? null;
 
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+// Old #anchors of this page whose section moved to another page (src/data/old-anchors.json).
+const moved = movedAnchors(current.href);
 ---
 
 <BaseLayout
@@ -36,6 +40,13 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
   currentPath={current.href}
   showProgress={true}
 >
+  {Object.keys(moved).length > 0 && (
+    <script is:inline define:vars={{ moved }}>
+      // An old link to a section that now lives on another page: go there.
+      const to = moved[decodeURIComponent(location.hash.slice(1))];
+      if (to) location.replace(to);
+    </script>
+  )}
   <div class="docs-frame docs-layout">
     <aside class="docs-sidebar" aria-label="Documentation navigation">
       <!-- Mobile-only collapsible sidebar disclosure (< 960px) -->

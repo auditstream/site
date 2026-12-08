@@ -1,0 +1,62 @@
+{
+  "/docs/": {
+    "choose-your-path": "where-to-start",
+    "support-status": "compatibility"
+  },
+  "/docs/benchmarks/": {
+    "engine-benchmarks": "capture-cost",
+    "actor-size-wide-tables-bulk-statements": "limits",
+    "pgbouncer-126": "poolers-and-postgresql-versions",
+    "500k-row-cli-scale": "history-at-500000-events",
+    "adapter-micro-benchmarks": "method-and-raw-results",
+    "cloud-pooler-matrix": "poolers-and-postgresql-versions",
+    "honest-limits": "limits",
+    "reproduce": "method-and-raw-results"
+  },
+  "/docs/cli/": {
+    "init": "set-up-capture",
+    "status": "keep-partitions-ahead-and-check-drift",
+    "verify": "keep-partitions-ahead-and-check-drift",
+    "history": "read-the-history",
+    "export": "export-events",
+    "global-options": "configuration"
+  },
+  "/docs/compare/": {
+    "trigger-postgresql-native-tools": "at-a-glance",
+    "cdc-saas-and-application-logging": "at-a-glance",
+    "performance-nuance-durable-disk-vs-cpu-ceiling": "performance",
+    "choosing-another-tool": "pick-another-tool-if"
+  },
+  "/docs/getting-started/": {
+    "single-command-docker-compose-starter": "1-see-it-in-one-minute",
+    "1-install-the-cli": "2-install-the-cli",
+    "generate-migrations-for-your-project": "3-add-it-to-your-project",
+    "keep-the-monthly-partitions-ahead": "3-add-it-to-your-project",
+    "2-wire-an-adapter": "4-wire-your-application",
+    "3-verify-and-export": "5-check-it-worked",
+    "manual-local-demo": "run-the-demo-by-hand",
+    "supported-versions": "/docs/#compatibility"
+  },
+  "/docs/poolers/": {
+    "tamper-resistance": "/docs/security/#enforced-by-postgresql",
+    "why-external-chained-manifests-instead-of-in-db-row-hashes": "/docs/security/#not-guaranteed",
+    "supply-chain-security": "/docs/security/#supply-chain-security"
+  },
+  "/docs/roadmap/": {
+    "milestones": "now",
+    "v02-released-hardening-and-developer-experience": "now",
+    "v03-partition-retention-and-agentic-attribution": "next",
+    "v03-immutable-archiving-and-verification": "next",
+    "v04-python-sdk-and-siem-export": "next",
+    "v04-python-integrations-and-siem-export": "next",
+    "v05-to-v10-upgrades-resilience-and-contract-freeze": "next",
+    "out-of-scope-and-demand-gated": "not-planned",
+    "shaping-the-roadmap": "help"
+  },
+  "/docs/typescript/": {
+    "packages-v074": "packages"
+  },
+  "/docs/typescript/prisma/": {
+    "prisma-accelerate-fallback": "setconfig-fallback"
+  }
+}
