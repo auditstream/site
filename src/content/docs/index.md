@@ -34,7 +34,7 @@ eyebrow: GET STARTED · OVERVIEW
 
 | Target | Status | Details |
 | :--- | :--- | :--- |
-| **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 (verified 15.20–19.0) and PgBouncer 1.26 in CI; Neon and Supabase once, with 0.2.3 ([Cloud & Security](/docs/cloud-and-security/)) |
+| **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 (verified 15.20–19.0) and PgBouncer 1.26 in CI; Neon and Supabase with 0.2.9 ([Cloud & Security](/docs/cloud-and-security/)) |
 | **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL is the only engine |
 | **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` v0.7.4 for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
 | **Python&nbsp;SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1, Flask |
