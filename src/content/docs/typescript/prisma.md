@@ -73,9 +73,11 @@ await audit.as(
 > [!WARNING]
 > **Prepared statement rule:** Never set `statementNameGenerator` on `PrismaPg` when using SQL comments — per-actor comments would allocate a distinct named prepared statement per actor.
 
+> **Raw SQL that ends inside a quote:** Inside `audit.as()`, the plugin throws `AuditstreamError` with code `INVALID_QUERY` when the SQL ends inside a quoted string, quoted identifier, dollar-quoted string or block comment, for example a `$executeRawUnsafe()` statement built by string concatenation. PostgreSQL rejects such SQL, but the comment that Prisma appends would close the open string and run as SQL.
+
 ## `set_config` fallback
 
-Where SQL comments may not reach PostgreSQL, use `auditTransaction()` from `@auditstream/prisma`. It sets the current actor with a transaction-local `set_config('auditstream.actor', ..., true)` instead of a comment. Prisma Accelerate is one such setup: [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, and Auditstream does not test it.
+Where SQL comments may not reach PostgreSQL, use `auditTransaction()` from `@auditstream/prisma`. It sets the current actor with a transaction-local `set_config('auditstream.actor', ..., true)` instead of a comment. Prisma Accelerate is one such setup: [Prisma documents](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/sql-comments) that comment plugins do not receive the SQL there, so the plugin cannot refuse SQL that ends inside a quote, and Auditstream does not test it.
 
 ```ts
 import { audit } from "@auditstream/node";
