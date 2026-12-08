@@ -9,14 +9,14 @@ importers:
   .:
     dependencies:
       '@auditstream/drizzle':
-        specifier: 0.7.3
-        version: 0.7.3(@auditstream/node@0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(drizzle-orm@1.0.0-rc.6(@electric-sql/pglite@0.4.3)(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(mysql2@3.24.4(@types/node@26.6.11))(pg@8.23.1)(postgres@4.2.0)(valibot@1.4.2(typescript@5.9.3)))
+        specifier: 0.7.4
+        version: 0.7.4(@auditstream/node@0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(drizzle-orm@1.0.0-rc.6(@electric-sql/pglite@0.4.3)(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(mysql2@3.24.4(@types/node@26.6.11))(pg@8.23.1)(postgres@4.2.0)(valibot@1.4.2(typescript@5.9.3)))
       '@auditstream/node':
-        specifier: 0.7.3
-        version: 0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        specifier: 0.7.4
+        version: 0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@auditstream/prisma':
-        specifier: 0.7.3
-        version: 0.7.3(@auditstream/node@0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.11)(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(typescript@5.9.3))
+        specifier: 0.7.4
+        version: 0.7.4(@auditstream/node@0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.11)(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(typescript@5.9.3))
       '@neondatabase/serverless':
         specifier: 1.2.2
         version: 1.2.2
@@ -78,15 +78,15 @@ importers:
 
 packages:
 
-  '@auditstream/drizzle@0.7.3':
-    resolution: {integrity: sha512-1Zm4AMmS19UyfXuh+oACPF4bxo4zyUtcyrt2Frxfub88qwtle+3NJnn9QWDQXmresDW2oMJcE2htwgZ30BMf3w==}
+  '@auditstream/drizzle@0.7.4':
+    resolution: {integrity: sha512-FEFmODUZ37Gnei8kp4dC4j550NBHNio9tCHjUogalmroFaP79lBSiIeo1nOw9xPsVQML804Do0+WYEfkPp1Leg==}
     engines: {node: '>=22.12'}
     peerDependencies:
       '@auditstream/node': '>=0.3.0 <1.0.0'
       drizzle-orm: ^0.45.2 || >=1.0.0-rc.1 <2.0.0
 
-  '@auditstream/node@0.7.3':
-    resolution: {integrity: sha512-UZJr0usmZdqwLe1vGSh1FQzk2QVlIZFhQ+L/yMSxycBU3iGAgRdHnwen2HXhpL05e4NSSuziZoW4xb4DZf2Edw==}
+  '@auditstream/node@0.7.4':
+    resolution: {integrity: sha512-M6LfHl9ZTfTt0h9ttP8lKwsQarqn6lQDgQM8JeSwdbmFXLafGry/QXyE9JRg0pzFgZ5rgpScjTIjcR8d4yuQxw==}
     engines: {node: '>=22.12'}
     peerDependencies:
       express: ^4.21.0 || ^5.0.0
@@ -100,8 +100,8 @@ packages:
       next:
         optional: true
 
-  '@auditstream/prisma@0.7.3':
-    resolution: {integrity: sha512-dFrnnH6lXYeRszNRJko7Oj9id6nI9FypklZfgeG1mbO9+Tt1ICx3XYFcyKhvaen7HXz0/QH/CJct7ZTwFpVyeA==}
+  '@auditstream/prisma@0.7.4':
+    resolution: {integrity: sha512-2v0vP0nJIQlbDpoVh3X8dqdJIs/YIdS8WYsp+KMqcqKuL2zZG6XOhVOc0XgsB8zWXXU+eE4sOxiBhmu9eFQpwQ==}
     engines: {node: '>=22.12'}
     peerDependencies:
       '@auditstream/node': '>=0.1.0 <1.0.0'
@@ -1662,20 +1662,20 @@ packages:
 
 snapshots:
 
-  '@auditstream/drizzle@0.7.3(@auditstream/node@0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(drizzle-orm@1.0.0-rc.6(@electric-sql/pglite@0.4.3)(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(mysql2@3.24.4(@types/node@26.6.11))(pg@8.23.1)(postgres@4.2.0)(valibot@1.4.2(typescript@5.9.3)))':
+  '@auditstream/drizzle@0.7.4(@auditstream/node@0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(drizzle-orm@1.0.0-rc.6(@electric-sql/pglite@0.4.3)(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(mysql2@3.24.4(@types/node@26.6.11))(pg@8.23.1)(postgres@4.2.0)(valibot@1.4.2(typescript@5.9.3)))':
     dependencies:
-      '@auditstream/node': 0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@auditstream/node': 0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       drizzle-orm: 1.0.0-rc.6(@electric-sql/pglite@0.4.3)(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(mysql2@3.24.4(@types/node@26.6.11))(pg@8.23.1)(postgres@4.2.0)(valibot@1.4.2(typescript@5.9.3))
 
-  '@auditstream/node@0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@auditstream/node@0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     optionalDependencies:
       express: 5.3.0
       hono: 4.13.23
       next: 16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  '@auditstream/prisma@0.7.3(@auditstream/node@0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.11)(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(typescript@5.9.3))':
+  '@auditstream/prisma@0.7.4(@auditstream/node@0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@prisma/client@7.10.1(prisma@7.10.1(@types/node@26.6.11)(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(typescript@5.9.3))':
     dependencies:
-      '@auditstream/node': 0.7.3(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@auditstream/node': 0.7.4(express@5.3.0)(hono@4.13.23)(next@16.4.6(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@prisma/client': 7.10.1(prisma@7.10.1(@types/node@26.6.11)(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3))(typescript@5.9.3)
 
   '@electric-sql/pglite-socket@0.1.3(@electric-sql/pglite@0.4.3)':

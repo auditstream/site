@@ -8,7 +8,7 @@ eyebrow: GET STARTED · QUICKSTART
 
 <div class="docs-meta-pills" aria-label="Current releases">
   <span class="docs-meta-pill"><strong>CLI</strong> v0.2.9</span>
-  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.3</span>
+  <span class="docs-meta-pill"><strong>TypeScript SDK</strong> v0.7.4</span>
   <span class="docs-meta-pill"><strong>Python SDK</strong> v0.1.0</span>
 </div>
 
@@ -155,7 +155,7 @@ Without it nothing is lost: later events are stored in the `DEFAULT` partition a
 
 ## 2. Wire an adapter
 
-Install `@auditstream/node` v0.7.3 with your ORM and PostgreSQL driver adapter:
+Install `@auditstream/node` v0.7.4 with your ORM and PostgreSQL driver adapter:
 
 ```bash
 pnpm add @auditstream/node @auditstream/prisma @prisma/client@7 @prisma/adapter-pg@7 pg
@@ -216,7 +216,7 @@ auditstream export \
 | :--- | :--- | :--- |
 | **PostgreSQL** | **15–19 (Supported)** | Verified on 15.20, 16.15, 17.12, 18.7, and 19.0 (PostgreSQL 14 EOL 2026-11-12) |
 | **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL 15–19 is the only engine |
-| **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.7.3`) |
+| **Node.js** | **22.12+ (Supported)** | Tested on Node 22, 24, and 26; ESM-only TypeScript SDK (`v0.7.4`) |
 | **Prisma** | **7.1+ (`7.x`)** | Official SQL comments plugin; Prisma 6 unsupported |
 | **Drizzle** | **0.45.2+ and 1.0 release candidates** | `auditComment()` on 1.0; `/pg`, `/postgres-js`, `/neon-http` on both; in CI on the oldest and the newest of each |
 | **Python SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1, Flask ([Python](/docs/python/)) |
