@@ -218,7 +218,7 @@ const bulkRate = (fact: string) => fact.replace(" rows/s", "");
               Each write carries its actor, a user or an AI agent acting for one, in a trailing SQL comment
               that passes through PgBouncer, Neon and Supabase poolers.
             </p>
-            <a href="/docs/cloud-and-security/" class="text-link pillar-link">Tested poolers <span aria-hidden="true">→</span></a>
+            <a href="/docs/poolers/" class="text-link pillar-link">Tested poolers <span aria-hidden="true">→</span></a>
           </div>
 
           <div class="pillar">
@@ -284,7 +284,7 @@ const bulkRate = (fact: string) => fact.replace(" rows/s", "");
 
         <div class="proof-grid">
           <div class="proof-item">
-            <div class="proof-metric"><span aria-hidden="true">+11–23&nbsp;µs</span><span class="sr-only">11 to 23 microseconds</span></div>
+            <div class="proof-metric"><span aria-hidden="true">+{facts.bench.rowCostMinUs}–{facts.bench.rowCostMaxUs}&nbsp;µs</span><span class="sr-only">{facts.bench.rowCostMinUs} to {facts.bench.rowCostMaxUs} microseconds</span></div>
             <div class="proof-label">Capture cost per written row</div>
             <p class="proof-desc">
               Measured with the CPU as the limit, where single-row throughput drops {facts.bench.cpuLoss}.
@@ -313,7 +313,7 @@ const bulkRate = (fact: string) => fact.replace(" rows/s", "");
 
         <div class="proof-foot">
           <div class="proof-links">
-            <a href="/docs/evidence/" class="text-link proof-link">Benchmarks, method and raw output <span aria-hidden="true">→</span></a>
+            <a href="/docs/benchmarks/" class="text-link proof-link">Benchmarks, method and raw output <span aria-hidden="true">→</span></a>
             <a href="/docs/compare/" class="text-link">Compare, and when not to use it <span aria-hidden="true">→</span></a>
           </div>
         </div>

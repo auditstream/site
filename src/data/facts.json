@@ -4,6 +4,8 @@
   "python": "0.1.0",
   "spec": "0.2.1",
   "bench": {
+    "rowCostMinUs": "11",
+    "rowCostMaxUs": "23",
     "cpuLoss": "71% to 83%",
     "pooledTx": "4,507,076",
     "pooledTxShort": "4.5M",
