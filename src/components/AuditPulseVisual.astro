@@ -9,7 +9,7 @@
   class="ap-card"
   id="audit-pulse-visual"
   data-phase="3"
-  aria-label="Live capture flow: 1. Tag query attaches an auditstream SQL comment to an UPDATE, 2. Database trigger fires within the same transaction, and 3. Diff recorded stamps an immutable before-and-after row into auditstream.changes."
+  aria-label="Capture flow: 1. An UPDATE carries its actor, ai_agent:billing-agent on behalf of user:usr_42, in a trailing auditstream SQL comment. 2. A database trigger fires in the same transaction. 3. The before-and-after row is recorded in auditstream.changes."
 >
   <div class="ap-chrome">
     <ol class="ap-steps" aria-label="Capture sequence">
@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <!-- Center Bridge: Phase 2 — Crisp Inline SVG Track + 2-Leg Moving Packets + PG Trigger Pill -->
+    <!-- Center Bridge: Phase 2 — Crisp Inline SVG Track + 2-Leg Moving Packets + PostgreSQL Trigger Pill -->
     <div class="ap-bridge" aria-hidden="true">
       <!-- Mobile vertical 2-leg vector bridge (< 820px) -->
       <svg class="ap-svg-v" viewBox="0 0 28 56" fill="none">
@@ -200,7 +200,7 @@
       </div>
 
       <div class="ap-pane-foot">
-        <span>SELECT-only app role · 0 pooler leaks</span>
+        <span>The app role cannot change these rows</span>
       </div>
     </div>
   </div>
@@ -596,7 +596,7 @@
     animation: ap-env-packet 760ms linear 900ms 1 both;
   }
 
-  /* PG Trigger pill — single semantic element, soft Committed Emerald, asymmetric delay */
+  /* PostgreSQL trigger pill — single semantic element, soft Committed Emerald, asymmetric delay */
   .ap-trigger-pill {
     position: relative;
     z-index: 2;
