@@ -12,6 +12,8 @@ eyebrow: GET STARTED · OVERVIEW
   <span class="docs-meta-pill"><strong>Python SDK</strong> v{{python}}</span>
 </div>
 
+Auditstream is MIT-licensed and pre-1.0: until 1.0, a minor release can break compatibility. The CLI and the SDKs release separately, and the [specification](/docs/contract/) of the wire format they share is versioned on its own, at v{{spec}}.
+
 <div class="docs-steps">
   <div class="docs-step">
     <div class="docs-step-num">01 · Capture</div>
@@ -30,72 +32,22 @@ eyebrow: GET STARTED · OVERVIEW
   </div>
 </div>
 
-## Support status
+## Where to start
 
-| Target | Status | Details |
-| :--- | :--- | :--- |
-| **PostgreSQL** | **Supported&nbsp;&amp;&nbsp;tested** | PostgreSQL 15–19 and PgBouncer 1.26 in CI; Neon and Supabase Supavisor tested ([Benchmarks & Limits](/docs/evidence/#cloud-pooler-matrix)) |
-| **MySQL** | [Demand-gated](/docs/roadmap/#out-of-scope-and-demand-gated) | Not supported yet — PostgreSQL is the only engine |
-| **TypeScript&nbsp;SDK** | **Supported** | `@auditstream/*` for Prisma 7, Drizzle, Next.js 16, Hono, and Express |
-| **Python&nbsp;SDK** | Supported (0.1) | [`auditstream-sdk`](https://pypi.org/project/auditstream-sdk/): `psycopg` 3, `psycopg2`, SQLAlchemy 2.0 and 2.1 (synchronous engines), Flask |
-| **Plain&nbsp;SQL** | **Supported** | Any language or driver (Go, Ruby, Java, `psql`) via SQL comments or `set_config` |
+- **Evaluate:** [Comparisons](/docs/compare/), [Benchmarks & Limits](/docs/evidence/), [Security](/docs/security/)
+- **Integrate:** [Getting Started](/docs/getting-started/), then [TypeScript](/docs/typescript/), [Python](/docs/python/) or [Plain SQL](/docs/plain-sql/)
+- **Operate:** [CLI & day-2 operations](/docs/cli/), [Poolers & roles](/docs/cloud-and-security/#connection-poolers)
 
-## Choose your path
+## Compatibility
 
-<div class="docs-cards">
-  <a class="docs-card" href="/docs/getting-started/">
-    <div class="docs-card-tag">Get Started</div>
-    <div class="docs-card-title">Getting Started</div>
-    <div class="docs-card-desc">Install the CLI, run a local demo, and wire your first app.</div>
-  </a>
-  <a class="docs-card" href="/docs/typescript/">
-    <div class="docs-card-tag">SDKs &amp; Languages</div>
-    <div class="docs-card-title">TypeScript</div>
-    <div class="docs-card-desc">Use @auditstream/* with Prisma 7, Drizzle, Next.js 16, Hono, and Express.</div>
-  </a>
-  <a class="docs-card" href="/docs/python/">
-    <div class="docs-card-tag">SDKs &amp; Languages</div>
-    <div class="docs-card-title">Python</div>
-    <div class="docs-card-desc"><code>auditstream-sdk</code> for psycopg 3, psycopg2, SQLAlchemy and Flask, or the standard library from any driver.</div>
-  </a>
-  <a class="docs-card" href="/docs/plain-sql/">
-    <div class="docs-card-tag">SDKs &amp; Languages</div>
-    <div class="docs-card-title">Plain SQL</div>
-    <div class="docs-card-desc">Attribute writes from Go, Ruby, Java, or psql using SQL comments or set_config.</div>
-  </a>
-  <a class="docs-card" href="/docs/cli/">
-    <div class="docs-card-tag">Operate</div>
-    <div class="docs-card-title">CLI &amp; Day-2 Operations</div>
-    <div class="docs-card-desc">Run init, status, verify, history, and export, configure TOML, and gate CI.</div>
-  </a>
-  <a class="docs-card" href="/docs/cloud-and-security/">
-    <div class="docs-card-tag">Operate</div>
-    <div class="docs-card-title">Cloud, Poolers &amp; Security</div>
-    <div class="docs-card-desc">Deploy behind PgBouncer, Neon, or Supabase with least-privilege roles.</div>
-  </a>
-  <a class="docs-card" href="/docs/capture/">
-    <div class="docs-card-tag">Reference</div>
-    <div class="docs-card-title">How Capture Works</div>
-    <div class="docs-card-desc">Hybrid triggers, actor resolution precedence, history schema, and xid8 export cursors.</div>
-  </a>
-  <a class="docs-card" href="/docs/contract/">
-    <div class="docs-card-tag">Reference</div>
-    <div class="docs-card-title">Wire Format &amp; Spec</div>
-    <div class="docs-card-desc">Actor JSON schema, unpadded base64url comment format, and strict validation rules.</div>
-  </a>
-  <a class="docs-card" href="/docs/evidence/">
-    <div class="docs-card-tag">Reference</div>
-    <div class="docs-card-title">Benchmarks &amp; Limits</div>
-    <div class="docs-card-desc">Live PostgreSQL 19 and PgBouncer 1.26 stress numbers, Node 26 timings, and limits.</div>
-  </a>
-  <a class="docs-card" href="/docs/compare/">
-    <div class="docs-card-tag">Reference</div>
-    <div class="docs-card-title">Comparisons</div>
-    <div class="docs-card-desc">Compare Auditstream against supa_audit, Bemi, WorkOS, DIY triggers, pgaudit, and Debezium CDC.</div>
-  </a>
-  <a class="docs-card" href="/docs/roadmap/">
-    <div class="docs-card-tag">Reference</div>
-    <div class="docs-card-title">Roadmap</div>
-    <div class="docs-card-desc">Capability milestones toward v1.0, demand-gated work, and explicit non-goals.</div>
-  </a>
-</div>
+| Stack | Support |
+| :--- | :--- |
+| **PostgreSQL** | 15–19, each major tested in CI. MySQL is [not supported](/docs/roadmap/#out-of-scope-and-demand-gated). |
+| **Poolers** | PgBouncer, Neon and Supabase Supavisor, tested ([details](/docs/cloud-and-security/#connection-poolers)) |
+| **Node.js** | 22.12+; also Bun, Deno and Cloudflare Workers |
+| **Prisma** | 7.1+ (7.x) |
+| **Drizzle** | 0.45.2+ and 1.x |
+| **Next.js, Hono, Express** | Next.js 16, Hono 4, Express 4.21+ and 5 |
+| **Python** | 3.11–3.14, with psycopg 3, psycopg2, Flask, and SQLAlchemy 2.0 and 2.1 on sync engines |
+| **Python, not yet** | The SDK does not tag asyncpg, Django or async SQLAlchemy engines yet; [tag their writes by hand](/docs/python/#without-the-sdk) |
+| **Other languages** | Any PostgreSQL driver, with a [SQL comment or `set_config`](/docs/plain-sql/) |

@@ -28,7 +28,7 @@ Inside every trigger, PostgreSQL resolves the acting identity in strict preceden
 
 ## Indexing & hot paths
 
-- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). A lookup as `auditstream history` sends it takes **{{bench.lookup}}** in 500,000 events ([Benchmarks](/docs/evidence/#500k-row-cli-scale)).
+- **BRIN + record lookup indexes:** Monthly partitions carry a BRIN index on `occurred_at` and `changes_record_idx`: a B-tree on a hash of the table and `record_id`, then the schema. A lookup reads only the events of its own row, whatever other tables recorded under the same key, and a row with many events does not slow its writes ([ADR-0008](https://github.com/auditstream/auditstream/blob/main/docs/decisions/0008-history-lookup-index.md#amendment-b-tree-on-a-hash-of-table-and-key)). A lookup as `auditstream history` sends it takes **{{bench.lookup}}** in 500,000 events ([Benchmarks](/docs/evidence/#history-at-500000-events)).
 - **Fast single-column PK path:** `capture()` builds single-column PKs via `jsonb_build_object(...)`, skips empty exclusion lists, and exits excluded-only UPDATE no-ops before calling `resolve_actor()`.
 
 ## History table
@@ -68,7 +68,7 @@ Stopping at `pg_snapshot_xmin()` avoids missed rows when older transactions comm
 
 ## Tamper resistance
 
-Triggers execute as `SECURITY DEFINER` owned by the database's `NOLOGIN` owner role (`SET search_path = pg_catalog, pg_temp`), with SELECT-only grants for least-privilege application roles. Superusers, owners of audited tables and roles that can act as the owner role can still bypass or rewrite history. See [Cloud, Poolers & Security](/docs/cloud-and-security/) for grant SQL and threat boundaries.
+Triggers execute as `SECURITY DEFINER` owned by the database's `NOLOGIN` owner role (`SET search_path = pg_catalog, pg_temp`), with SELECT-only grants for least-privilege application roles. Superusers, owners of audited tables and roles that can act as the owner role can still bypass or rewrite history. See [Security](/docs/security/) for what PostgreSQL enforces and what it does not.
 
 ## Triggers vs. WAL
 
