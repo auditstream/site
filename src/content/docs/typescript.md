@@ -1,12 +1,12 @@
 ---
 title: TypeScript
-description: ESM-only packages (v0.7.4) for Node.js, Prisma 7, Drizzle, Next.js 16, Hono, and Express — built around AsyncLocalStorage.run() with zero capture logic in JavaScript.
+description: ESM-only packages for Node.js, Prisma 7, Drizzle, Next.js 16, Hono, and Express — built around AsyncLocalStorage.run() with zero capture logic in JavaScript.
 section: SDKs & Languages
 order: 3
 eyebrow: SDKS & LANGUAGES · TYPESCRIPT
 ---
 
-[`auditstream-js`](https://github.com/auditstream/auditstream-js) ships three ESM-only packages (v0.7.4): `@auditstream/node` manages actor scope while ORM and HTTP adapters forward it to PostgreSQL.
+[`auditstream-js`](https://github.com/auditstream/auditstream-js) ships three ESM-only packages: `@auditstream/node` manages actor scope while ORM and HTTP adapters forward it to PostgreSQL.
 
 > **Triggers live in PostgreSQL:** Adapters never create audit tables or triggers. Apply migrations first with the CLI ([Getting Started](/docs/getting-started/)).
 
@@ -40,7 +40,7 @@ eyebrow: SDKS & LANGUAGES · TYPESCRIPT
   </a>
 </div>
 
-## Packages (v0.7.4)
+## Packages
 
 ```bash
 # Core runtime + HTTP/Next.js middlewares
@@ -51,7 +51,7 @@ pnpm add @auditstream/prisma   # Prisma 7.1+
 pnpm add @auditstream/drizzle  # Drizzle 0.45 or 1.x
 ```
 
-| Package (v0.7.4) | Responsibility | Peer dependencies |
+| Package | Responsibility | Peer dependencies |
 | :--- | :--- | :--- |
 | `@auditstream/node` | `AsyncLocalStorage` (`run()`), `audit.as()`, `audit.log()`, `audit.history()`, `audit.query()`, `safeRequestId()`, codec, `/express`, `/hono`, `/next` | `express`, `hono`, `next` (optional) |
 | `@auditstream/prisma` | `auditstream()` SQL comments plugin with `wrapPrisma()` (Prisma 7.1+) and `auditTransaction()` `set_config` fallback | `@prisma/client` `>=7.1.0 <8`, `@auditstream/node` |
@@ -142,7 +142,7 @@ Verified against live PostgreSQL concurrency tests:
 - **Always await inside `audit.as()`.** Prisma and Drizzle queries are lazy; unawaited returns dropped the actor in 7/7 tests, so `audit.as()` awaits its callback inside the scope.
 - **Wrap Prisma clients.** Prisma sends the queries of concurrent transactions in the async context of one of them; without `wrapPrisma()` 40 of 50 changes in a worst-case test named the wrong actor, with it 0.
 - **Read actors at `pool.query` entry.** Reading inside `client.query` misattributed 4 of 20 queued writes; reading at `pool.query` entry misattributed 0 of 60 ([experiment](https://github.com/auditstream/auditstream/blob/main/docs/handbook/evidence.md)).
-- **Use `AsyncLocalStorage.run()` only.** `enterWith()` is unavailable on Cloudflare Workers (`nodejs_als` or compat ≥ 2026-08-04); in Next.js 16, wrap handlers with `withAudit` and `auditAction`.
+- **Use `AsyncLocalStorage.run()` only.** `enterWith()` is unavailable on Cloudflare Workers (`nodejs_als` or compatibility date `>= 2026-08-04`); in Next.js 16, wrap handlers with `withAudit` and `auditAction`.
 - **Keep app events explicit.** Adapters never build DB audit rows; log non-DB events (exports, logins) via `audit.log(exec, event)` calling `auditstream.log_event()`.
 
 ## Hot-path caching

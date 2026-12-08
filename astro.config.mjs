@@ -1,6 +1,7 @@
 import { defineConfig, passthroughImageService } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import { auditstreamDark, auditstreamLight } from "./src/styles/shiki-themes.mjs";
+import { remarkFacts } from "./src/lib/facts.mjs";
 
 function extractText(node) {
   if (!node) return "";
@@ -175,6 +176,7 @@ export default defineConfig({
   },
   integrations: [sitemap()],
   markdown: {
+    remarkPlugins: [remarkFacts],
     rehypePlugins: [rehypeWrapTables, rehypeCodeFrames, rehypeInlineCode],
     shikiConfig: {
       themes: {

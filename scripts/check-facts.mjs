@@ -1,5 +1,6 @@
-// Checks that the Auditstream versions that the pages name are released, that the current ones are the
-// latest, and that security.txt does not expire soon.
+// Checks that the versions in src/data/facts.json, which the pages show, are the latest releases, that the
+// snippets pin them, that every version that a page names is released, and that security.txt does not expire soon.
+// It runs in `pnpm check` and every week (.github/workflows/facts.yml), so a release that the site misses fails.
 import { execFileSync } from "node:child_process";
 import { globSync, readFileSync } from "node:fs";
 
@@ -15,35 +16,25 @@ const latest = Object.fromEntries(
 );
 console.log("latest:", latest);
 
-// Where the pages name the current version of a product.
+const facts = JSON.parse(readFileSync("src/data/facts.json", "utf8"));
 const V = "(\\d+\\.\\d+\\.\\d+)";
+// Where the snippets, which CI compiles and runs, pin the current version of a product.
 const current = [
-  ["cli", `<strong>CLI</strong> v${V}`],
-  ["cli", `\`auditstream\` v${V}`],
-  ["cli", `auditstream-v${V}`],
-  ["cli", `auditstream/auditstream:${V}`],
-  ["cli", `version: "${V}"`],
-  ["cli", `softwareVersion: "${V}"`],
   ["cli", `"auditstream": "${V}"`],
-  ["sdk", `<strong>TypeScript SDK</strong> v${V}`],
-  ["sdk", `@auditstream/\\*\`? v${V}`],
-  ["sdk", `\`@auditstream/node\` v${V}`],
-  ["sdk", `[Pp]ackages? \\(v${V}\\)`],
-  ["sdk", `SDK \\(\`v${V}\`\\)`],
   ["sdk", `"@auditstream/\\w+": "${V}"`],
-  ["python", `<strong>Python SDK</strong> v${V}`],
-  ["spec", `spec-v${V}`],
-  ["spec", `[Ss]pecification \\(\`v${V}\``],
 ];
 const others = new Set(["0.45.2"]); // Drizzle
 const every = new Set([...Object.values(released).flat(), ...others]);
 
 const problems = [];
+for (const product of Object.keys(released)) {
+  if (facts[product] !== latest[product]) problems.push(`src/data/facts.json: "${product}" is ${facts[product]}, the latest is ${latest[product]}`);
+}
 const found = new Map();
 const files = ["snippets/package.json", ...globSync("src/**/*.{md,astro}")].sort();
 for (const file of files) {
   const text = readFileSync(file, "utf8");
-  for (const [product, pattern] of current) {
+  for (const [product, pattern] of file === "snippets/package.json" ? current : []) {
     for (const [match, version] of text.matchAll(new RegExp(pattern, "g"))) {
       found.set(pattern, true);
       if (version !== latest[product]) problems.push(`${file}: "${match}" is not the latest, ${latest[product]}`);
@@ -55,7 +46,7 @@ for (const file of files) {
   }
 }
 for (const [, pattern] of current) {
-  if (!found.has(pattern)) problems.push(`no page matches ${pattern}: update scripts/check-facts.mjs`);
+  if (!found.has(pattern)) problems.push(`snippets/package.json does not match ${pattern}: update scripts/check-facts.mjs`);
 }
 
 const expires = /^Expires: (.+)$/m.exec(readFileSync("public/.well-known/security.txt", "utf8"));

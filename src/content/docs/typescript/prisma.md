@@ -72,7 +72,7 @@ await audit.as(
 );
 ```
 
-> **Why `wrapPrisma()`?** Prisma sends the queries of concurrent transactions that arrive in the same tick together, in the async context of the first one. Before `@auditstream/prisma` 0.7.0 a transaction could be recorded with the actor of another request. Since 0.7.0 the plugin throws inside an `audit.as()` scope if the client is not wrapped. The wrapper returns the same client and also covers clients made with `$extends()`.
+> **Why `wrapPrisma()`?** Prisma sends the queries of concurrent transactions that arrive in the same tick together, in the async context of the first one, so a transaction could be recorded with the actor of another request. The plugin throws inside an `audit.as()` scope if the client is not wrapped. The wrapper returns the same client and also covers clients made with `$extends()`.
 
 > **Prepared statement rule:** Never set `statementNameGenerator` on `PrismaPg` when using SQL comments — per-actor comments would allocate a distinct named prepared statement per actor.
 
@@ -99,6 +99,6 @@ await audit.as({ type: "user", id: "usr_42" }, async () => {
 | Requirement | Supported | Notes |
 | :--- | :--- | :--- |
 | **Prisma** | `7.1+` (`7.x`) | Prisma 6 is unsupported (no SQL comments plugin) |
-| **Driver adapters** | `@prisma/adapter-pg` | In CI on PostgreSQL 15–19, directly and through PgBouncer 1.26. Neon and Supabase Supavisor were tried once, on 2026-11-24, before the first release |
+| **Driver adapters** | `@prisma/adapter-pg` | In CI on PostgreSQL 15–19, directly and through PgBouncer 1.26. Tried once through Neon and Supabase Supavisor; not in CI |
 | **Accelerate** | Not tested | `auditTransaction()` does not depend on SQL comments |
 | **End-to-end example** | [`examples/next-prisma`](https://github.com/auditstream/auditstream-js/tree/main/examples/next-prisma) | Full Next.js 16 + Prisma 7 reference app |

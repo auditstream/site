@@ -14,7 +14,8 @@ const commands =
     ? block("powershell")
     : new RegExp(`^${method}\\b[^\n]*:\n\n\`\`\`bash\n([\\s\\S]*?)^\`\`\`$`, "m").exec(page)?.[1];
 if (!commands) throw new Error(`Getting Started has no "${method}" install`);
-const version = /^Install the prebuilt `auditstream` v([\d.]+) binary/m.exec(page)[1];
+// The version that the pages show.
+const version = JSON.parse(readFileSync("src/data/facts.json", "utf8")).cli;
 
 const script = join(tmpdir(), method === "PowerShell" ? "install.ps1" : "install.sh");
 writeFileSync(script, commands);

@@ -32,7 +32,7 @@ jobs:
           node-version: "26"
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Check the types, the versions that the pages name and security.txt
+      - name: Check the types, the facts of the pages and security.txt
         run: pnpm check
       - name: Build site and Pagefind search index
         run: pnpm build
@@ -118,7 +118,7 @@ jobs:
         env:
           TAB: ${{ matrix.tab }}
 
-  # Runs the local demo of Getting Started and the plain SQL page with the CLI of the action that the CLI page shows.
+  # Runs the local demo of Getting Started and the plain SQL page with the action and the CLI version that the pages show.
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -128,13 +128,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Read the action and the version of the CLI page
+      - name: Read the CLI version that the pages show
         id: page
         run: |
-          page=src/content/docs/cli.md
-          ref=$(grep -oP 'uses: auditstream/auditstream/actions/setup@\K\S+' "$page")
-          version=$(grep -oP '^    version: "\K[^"]+' "$page")
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          version=$(jq -r .cli src/data/facts.json)
+          echo "ref=auditstream-v$version" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

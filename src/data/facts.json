@@ -1,0 +1,17 @@
+{
+  "cli": "0.2.9",
+  "sdk": "0.7.4",
+  "python": "0.1.0",
+  "spec": "0.2.1",
+  "bench": {
+    "cpuLoss": "71% to 83%",
+    "pooledTx": "4,507,076",
+    "pooledTxShort": "4.5M",
+    "mixedTx": "499,749",
+    "lookup": "0.113 ms",
+    "lookupQps": "178k",
+    "bulkInsert": "242k rows/s",
+    "bulkDelete": "262k rows/s",
+    "bulkUpdate": "~25k rows/s"
+  }
+}

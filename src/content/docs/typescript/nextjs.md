@@ -18,7 +18,7 @@ pnpm add @auditstream/node
 
 ## Configure the actor once
 
-Create the wrappers for your app from the verified session (`@auditstream/node` 0.6.0 or newer):
+Create the wrappers for your app from the verified session:
 
 ```ts
 // lib/audit.ts
